@@ -1,0 +1,739 @@
+;(()=>{
+function add(o,k,v){if(typeof o[k]!=='function')Object.defineProperty(o,k,{value:v,configurable:true,writable:true})}
+add(Uint8Array.prototype,'toHex',function(){let s='';for(let i=0;i<this.length;i++)s+=this[i].toString(16).padStart(2,'0');return s})
+add(Uint8Array,'fromHex',s=>{if(s.length%2||/[^0-9a-f]/i.test(s))throw SyntaxError();return Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16))})
+add(Uint8Array,'fromBase64',s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)))
+add(Uint8Array.prototype,'toBase64',function(){let s='';for(let i=0;i<this.length;i+=16384)s+=String.fromCharCode(...this.subarray(i,i+16384));return btoa(s)})
+for(const c of [Map,WeakMap]){
+ add(c.prototype,'getOrInsertComputed',function(k,fn){if(this.has(k))return this.get(k);const value=fn(k);this.set(k,value);return value})
+ add(c.prototype,'getOrInsert',function(k,v){if(this.has(k))return this.get(k);this.set(k,v);return v})
+}
+})();
+import {
+  F as Z,
+  a as i,
+  b as K,
+  c as y,
+  d as g,
+  e as p,
+  f as d,
+  g as w,
+  h as N,
+  i as L,
+  j as C,
+  k as Q,
+  m as x,
+  n as J,
+  o as q,
+  p as M,
+  q as U,
+  r as D,
+  s as k,
+  t as _,
+  u as X,
+  v as T,
+  w as R,
+  x as F,
+  z as Y,
+} from "./js/chunk-R2YBCZZH.js";
+import "./js/chunk-TRXHSSMI.js";
+var j = [];
+var te = i("#app"),
+  z = i("#chooser"),
+  r = new Map(),
+  l = new Map(),
+  W = [
+    "\uD648",
+    "\uCD5C\uADFC \uD30C\uC77C",
+    "\uC990\uACA8\uCC3E\uAE30",
+    "\uC608\uC81C \uD30C\uC77C",
+  ],
+  s = 0,
+  v = D("view", "grid"),
+  c = D("theme", "light"),
+  h = "",
+  u = -1,
+  b = D("recent", !0),
+  E = !1,
+  H,
+  I = () => {
+    ((document.documentElement.dataset.theme = c),
+      (i("meta[name=theme-color]").content =
+        c === "dark" ? "#141827" : "#ffffff"));
+  };
+I();
+var ie = (e, t = !1) =>
+  `<div class="sectionHead"><h2>${e}</h2><div class="row">${t ? p("all", null, "\uBAA8\uB450 \uBCF4\uAE30", "quiet") : ""}<div class="seg">${d("grid", "Grid2x2", "\uCE74\uB4DC \uBCF4\uAE30", v === "grid" ? "active" : "")}${d("list", "List", "\uBAA9\uB85D \uBCF4\uAE30", v === "list" ? "active" : "")}</div></div></div>`;
+function ne(e) {
+  let { id: t, name: a, when: o } = e,
+    m = L(a)<0?6:L(a),
+    n = v === "list",
+    S = e.thumb;
+  return `<article class="file ${n ? "listrow" : ""}" data-key="${y(t)}">
+ <button class="open-item" data-action="open-item" title="${y(a)}">
+ ${n ? "" : `<div class="thumb" style="--c:${w[m][2]}">${S ? `<img src="${y(T("examples/" + S))}" alt="">` : C(m)}</div>`}
+ <div class="file-meta">${C(m, !0)}<div><strong>${y(a)}</strong><small>${Q(e.size)}${o ? "  \xB7  " + _(o) : ""}</small></div></div></button>
+ <div class="file-buttons">${d("star", "Star", l.has(t) ? "\uC990\uACA8\uCC3E\uAE30 \uD574\uC81C" : "\uC990\uACA8\uCC3E\uAE30 \uCD94\uAC00", l.has(t) ? "gold" : "")}${s == 1 ? d("forget", "X", "\uCD5C\uADFC \uAE30\uB85D \uC9C0\uC6B0\uAE30") : ""}</div></article>`;
+}
+function $() {
+  let e = i("#records");
+  if (!e) return;
+  let t = !s && r.size,
+    a =
+      s === 2
+        ? Array.from(l.values())
+        : s === 1 || t
+          ? [...r.values()].reverse()
+          : j,
+    o = s
+      ? a.filter(
+          (n) =>
+            (u < 0 || L(n.name) === u) &&
+            n.name.toLowerCase().includes(h.trim().toLowerCase()),
+        )
+      : a.slice(0, 4),
+    m =
+      u >= 0 || h
+        ? "\uC77C\uCE58\uD558\uB294 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+        : s === 1
+          ? b
+            ? "\uCD5C\uADFC\uC5D0 \uC5F0 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+            : "\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4."
+          : "\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD55C \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.";
+  ((e.innerHTML =
+    (s
+      ? ""
+      : ie(t ? "\uCD5C\uADFC \uD30C\uC77C" : "\uC608\uC81C \uD30C\uC77C", !0)) +
+    (o.length
+      ? `<div class="filebox ${v}">${o.map(ne).join("")}</div>`
+      : `<div class="empty">${g(u >= 0 || h ? "FileSearch" : s === 1 ? "Clock3" : "Star", 40)}<h3>${m}</h3>${u >= 0 || h ? p("reset", null, "\uAC80\uC0C9 \uCD08\uAE30\uD654", "line") : p("choose", "FolderOpen", "\uD30C\uC77C \uC5F4\uAE30", "primary")}</div>`)),
+    K(".seg > button").forEach((n) =>
+      n.classList.toggle("active", n.dataset.action === v),
+    ));
+}
+function f() {
+  queueMicrotask(showResume);
+  ((document.title = "\uBAA8\uC544\uBDF0 \xB7 \uBB38\uC11C \uBDF0\uC5B4"),
+    (te.innerHTML = `<header class="home-header"><div class="wrap topbar">
+ <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0</button>
+ <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
+ <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
+ <main class="wrap home">${
+   s
+     ? `<section class="sub"><div class="subhead"><h1>${W[s]}</h1>${p("choose", "FolderOpen", "\uD30C\uC77C \uC5F4\uAE30", "primary")}</div>
+ ${s===2?'<button class="shelfLink41" data-book="shelf">나의 책장  ·  즐겨찾기</button>':""}<div class="filterbar"><label class="input-icon">${g("Search")}<input type="search" id="query" aria-label="\uD30C\uC77C \uC774\uB984 \uAC80\uC0C9" placeholder="\uD30C\uC77C \uC774\uB984 \uAC80\uC0C9"></label>
+ <label class="selector"><select id="filter" aria-label="\uD30C\uC77C \uD615\uC2DD"><option value="-1">\uC804\uCCB4 \uD615\uC2DD</option>${w.map(([e], t) => '<option value="' + t + '">' + e + "</option>").join("")}</select>${g("ChevronDown", 16)}</label>
+ <div class="row">${s !== 3 && ((s === 2 && l.size) || (s === 1 && r.size)) ? d("clear", "Trash2", "\uC804\uCCB4 \uC9C0\uC6B0\uAE30") : ""}<div class="seg">${d("grid", "Grid2x2", "\uCE74\uB4DC \uBCF4\uAE30")}${d("list", "List", "\uBAA9\uB85D \uBCF4\uAE30")}</div></div></div>
+ ${s === 1 || s === 2 ? `<p class="muted">${s === 1 ? "\uCD5C\uADFC \uAE30\uB85D\uC740 \uC774 \uCC3D\uC744 \uB2EB\uC73C\uBA74 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4." : "\uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uBCF4\uAD00\uD55C \uD30C\uC77C \uC0AC\uBCF8\uC785\uB2C8\uB2E4."}</p>` : ""}</section>`
+     : `<section class="hero">
+ <div class="copy"><h1>\uC5B4\uB5A4 \uD30C\uC77C\uC744 \uC5F4\uAE4C\uC694?</h1><p><span class="desktop">\uC5EC\uAE30\uC5D0 \uD30C\uC77C\uC744 \uB04C\uC5B4\uB2E4 \uB193\uAC70\uB098 \uC9C1\uC811 \uC120\uD0DD\uD558\uC138\uC694.</span><span class="mobile">기본 앱을 바꾸지 않고 파일을 엽니다.</span></p>
+ <div class="actions">${p("choose", "FolderOpen", "한 번 열기", "primary")}${p("memo", "SquarePen", "\uC0C8 \uBA54\uBAA8", "light")}</div></div>
+ <img class="folder" src="${T("folder.svg")}" alt="" draggable="false"></section>
+ <div class="formats" aria-label="\uD615\uC2DD\uBCC4 \uD30C\uC77C \uC5F4\uAE30">${w.map(([e, t], a) => `<button data-action="type${a}" title="${e} \uD30C\uC77C \uC5F4\uAE30 \xB7 ${t.toUpperCase()}">${C(a)}<strong>${e}</strong></button>`).join("")}</div><div class="shelf40">
+ <button data-book="comic">${g('Image',24)}<span>만화책<small>ZIP · CBZ</small></span></button>
+ <button data-book="text">${g('BookOpen',24)}<span>전자책<small>TXT · EPUB</small></span></button>
+ <button data-book="shelf">나의 책장  ·  즐겨찾기</button><button hidden data-book="last"></button></div>`
+ }
+ ${!s?'<div class="quicktools">'+[['merge','Files','PDF 병합'],['delete','Trash2','쪽 삭제'],['split','FileDown','쪽 분리'],['compress','Minimize','용량 줄이기'],['photos','Image','사진 → PDF'],['images','Scan','PDF → 사진'],['word','FileText','PDF → 워드'],['organize','Grid2x2','쪽 관리']].map(([id,ic,t])=>'<button data-work="'+id+'">'+g(ic,19)+t+'</button>').join('')+'</div>':''}
+ <section id="records"></section>
+ ${!s && r.size ? `<div class="more-examples">${p("go3", "Files", "\uC608\uC81C \uD30C\uC77C \uBCF4\uAE30", "quiet")}</div>` : ""}
+ <footer>${g("ShieldCheck", 17)} \uD30C\uC77C\uC740 \uC678\uBD80\uB85C \uC804\uC1A1\uB418\uC9C0 \uC54A\uACE0 \uC774 \uAE30\uAE30\uC5D0\uC11C\uB9CC \uC5F4\uB9BD\uB2C8\uB2E4.</footer></main>`),
+    $(),
+    s &&
+      ((i("#query").value = h),
+      (i("#query").oninput = (e) => {
+        ((h = e.target.value), $());
+      }),
+      (i("#filter").value = u),
+      (i("#filter").onchange = (e) => {
+        ((u = +e.target.value), $());
+      })));
+}
+function B(e) {
+  ((s = e), (u = -1), (h = ""), f(), window.scrollTo(0, 0));
+}
+function re() {
+  return (
+    H ||
+    (H = new Promise((e, t) => {
+      let a = indexedDB.open("moa-v1", 1);
+      ((a.onupgradeneeded = () =>
+        a.result.createObjectStore("files", { keyPath: "id" })),
+        (a.onsuccess = () => e(a.result)),
+        (a.onerror = () => t(a.error)));
+    }))
+  );
+}
+async function O(e, t) {
+  let a = await re();
+  return new Promise((o, m) => {
+    let n = a.transaction("files", e === "getAll" ? "readonly" : "readwrite"),
+      S = n.objectStore("files")[e](...(t === void 0 ? [] : [t]));
+    ((n.oncomplete = () => o(S.result)),
+      (n.onabort = n.onerror = () => m(n.error)));
+  });
+}
+var ee = (e) => r.get(e) || l.get(e) || j.find((t) => t.id === e);
+async function ae(e) {
+  if (e)
+    try {
+      if (l.has(e.id))
+        (await O("delete", e.id),
+          l.delete(e.id),
+          x(
+            "\uC990\uACA8\uCC3E\uAE30\uC5D0\uC11C \uD574\uC81C\uD588\uC2B5\uB2C8\uB2E4.",
+          ));
+      else {
+        if (
+          !e.demo &&
+          !(await M(
+            "\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD560\uAE4C\uC694?",
+            "\uD30C\uC77C \uC0AC\uBCF8\uC744 \uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uBCF4\uAD00\uD569\uB2C8\uB2E4. \uACF5\uC6A9 \uAE30\uAE30\uC5D0\uC11C\uB294 \uBBFC\uAC10\uD55C \uBB38\uC11C\uB97C \uCD94\uAC00\uD558\uC9C0 \uB9C8\uC138\uC694.",
+            "\uCD94\uAC00",
+          ))
+        )
+          return;
+        (await O("put", e),
+          l.set(e.id, e),
+          x(
+            "\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4.",
+          ));
+      }
+      F() || $();
+    } catch {
+      x(
+        "\uBE0C\uB77C\uC6B0\uC800\uC758 \uD30C\uC77C \uBCF4\uAD00 \uAD8C\uD55C\uACFC \uC5EC\uC720 \uACF5\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+      );
+    }
+}
+async function le() {
+  let e = await J(
+    "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0",
+    `<div class="pref"><span>\uB2E4\uD06C \uBAA8\uB4DC</span><input name="dark" aria-label="\uB2E4\uD06C \uBAA8\uB4DC" type="checkbox" ${c === "dark" ? "checked" : ""}></div>
+ <div class="pref"><span>화면 계속 켜기</span><input name="awake" aria-label="화면 계속 켜기" type="checkbox" ${D('awake',false)?'checked':''}></div>
+ <div class="once20"><b>기본 앱과 한 번 열기</b><p>탐색기에서 파일을 우클릭하고 ‘모아뷰로 한 번 열기’를 선택하세요. 보이지 않으면 ‘더 많은 옵션 표시’ 또는 ‘보내기’를 확인하세요.</p><p>기존 연결 복구는 Windows 설정 → 앱 → 기본 앱에서 .pdf 등 확장자를 검색해 원래 프로그램을 선택하세요.</p></div>
+ <div class="pref"><span>\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D</span><input name="remember" aria-label="\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D" type="checkbox" ${b ? "checked" : ""}></div>
+ <p class="subtext">\uCD5C\uADFC \uD30C\uC77C\uC740 \uD604\uC7AC \uCC3D\uC5D0\uB9CC \uCD5C\uB300 20\uAC1C\uAE4C\uC9C0 \uB0A8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC744 \uB044\uBA74 \uBAA9\uB85D\uC774 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4. \uC990\uACA8\uCC3E\uAE30\uB294 \uBCC4\uB3C4\uB85C \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC0AC\uBCF8\uC744 \uBCF4\uAD00\uD569\uB2C8\uB2E4.</p>
+ <details open><summary>\uD30C\uC77C\uBCC4 \uD3B8\uC9D1 \uAE30\uB2A5</summary><ul class="features">
+ <li>\uCC45 \uBAA8\uC591\uC758 \uC77D\uAE30 \uBC84\uD2BC\uC73C\uB85C \uBCF8\uBB38\uC744 \uD070 \uAE00\uC528\uB85C \uBD05\uB2C8\uB2E4. \uD55C \uBC88 \uB354 \uB204\uB974\uBA74 \uC6D0\uB798 \uBC30\uCE58\uB85C \uB3CC\uC544\uC635\uB2C8\uB2E4.</li><li>\uD55C\uAE00 HWP\xB7HWPX, \uC6CC\uB4DC DOCX, PPTX\uC758 \uBCF8\uBB38 \uBB38\uAD6C\uB97C \uCC3E\uC544 \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.</li><li>XLSX\xB7CSV\xB7TSV\uB294 \uC77C\uBC18 \uC140 \uAC12\uC744, TXT\uB294 \uAE00\uC744 \uC9C1\uC811 \uC218\uC815\uD558\uC138\uC694. \uC5D1\uC140 \uC218\uC2DD\uC740 \uC800\uC7A5 \uD6C4 \uC5D1\uC140\uC5D0\uC11C \uB2E4\uC2DC \uACC4\uC0B0\uB429\uB2C8\uB2E4.</li>
+ <li>PDF\uB294 \uD39C\uACFC \uD615\uAD11\uD39C, \uAE00\uC790 \uCD94\uAC00\uB97C \uC9C0\uC6D0\uD569\uB2C8\uB2E4. \uC774\uBBF8\uC9C0\uB294 \uD68C\uC804, \uC790\uB974\uAE30, \uD544\uAE30 \uD6C4 PNG\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4.</li>
+ <li>\uAD6C\uD615 DOC\xB7PPT\uB294 \uBCF8\uBB38\uC744 \uCD94\uCD9C\uD558\uBA70 XLS\uB294 \uD45C\uB97C \uC77D\uC2B5\uB2C8\uB2E4. \uBCF5\uC7A1\uD55C \uC11C\uC2DD\uACFC \uAE00\uAF34\uC740 \uC6D0\uBCF8\uACFC \uB2E4\uB97C \uC218 \uC788\uC2B5\uB2C8\uB2E4.</li></ul></details>
+ <details><summary>\uC800\uC7A5\uACFC \uB2E8\uCD95\uD0A4</summary><p>\uC0AC\uBCF8 \uC800\uC7A5\uC744 \uB204\uB974\uBA74 \uBE0C\uB77C\uC6B0\uC800\uC5D0\uC11C \uD30C\uC77C\uC744 \uB2E4\uC6B4\uB85C\uB4DC\uD569\uB2C8\uB2E4. \uC6D0\uBCF8\uACFC \uC990\uACA8\uCC3E\uAE30 \uC0AC\uBCF8\uC740 \uC790\uB3D9 \uBCC0\uACBD\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.</p><p>Ctrl+O \uC5F4\uAE30 \xB7 Ctrl+S \uC0AC\uBCF8 \uC800\uC7A5 \xB7 Ctrl+F \uCC3E\uAE30 \xB7 Esc \uB2EB\uAE30</p></details>
+ <button type="button" class="quiet" id="licenses">${g("Info", 17)}\uC624\uD508\uC18C\uC2A4 \uB77C\uC774\uC120\uC2A4</button>`,
+    "\uC801\uC6A9",
+    (t) => {
+      i("#licenses", t).onclick = async () =>
+        U(
+          new Blob([await X("licenses.zip")]),
+          "\uBAA8\uC544\uBDF0_\uB77C\uC774\uC120\uC2A4.zip",
+        );
+    },
+  );
+  e &&
+    ((c = e.dark ? "dark" : "light"),
+    (b = !!e.remember),
+    b || (r.clear(),import('./js/books.js').then(m=>m.forgetLast())),
+    k("theme", c),
+    k("awake",!!e.awake),refreshAwake(),k("recent", b),
+    I(),
+    f());
+}
+function showResume(){
+ const shelf=document.querySelector('[data-book=shelf]')
+ if(shelf)shelf.textContent='나의 책장  ·  즐겨찾기  ·  '+Object.keys(JSON.parse(localStorage.getItem('stars41')||'{}')).length
+ const last=document.querySelector('[data-book=last]')
+ if(!last)return
+ const data=b&&JSON.parse(localStorage.getItem('lastBook40')||'null')
+ last.hidden=!data
+ if(data)last.textContent='이어 읽기   ·   '+data.status+'   '+data.name
+}
+window.addEventListener('resume40',showResume)
+async function openBook(file){
+ try{await (await import('./js/books.js')).reader(file,b)}
+ catch(error){await q('책 열기',/[가-힣]/.test(error.message)?error.message:'파일을 읽지 못했습니다. 형식과 압축 상태를 확인하세요.')}
+}
+let selected35=-1
+function accept35(file,kind){
+ if(!file)return
+ if(kind===-2||kind===-3){
+  const valid=kind===-2?/\.(zip|cbz)$/i:/\.(txt|epub)$/i
+  if(!valid.test(file.name))return x(kind===-2?'ZIP 또는 CBZ 파일을 선택하세요.':'TXT 또는 EPUB 파일을 선택하세요.')
+  return openBook(file)
+ }
+ if(kind>=0&&L(file.name)!==kind){
+  const [title,extensions]=w[kind]
+  x(title+' 파일만 선택하세요. ('+extensions.toUpperCase().split(' ').join(', ')+')')
+  return
+ }
+ V(file)
+}
+async function A(e=-1){
+ selected35=e
+ const extensions=(e<0?w:[w[e]]).flatMap(t=>t[1].split(' '))
+ const suffix=extensions.map(a=>'.'+a)
+ if(e<0)suffix.push('.moa','.cbz','.zip','.epub')
+ z.value=''
+ if(window.AndroidSave){
+  z.accept=e<0?'*/*':e===1?'application/pdf':Object.entries(formats).filter(([,ext])=>extensions.includes(ext)).map(([type])=>type).concat(e===0?['application/octet-stream','application/binary','application/unknown','application/zip']:[]).join(',')
+ }else{
+  z.accept=suffix.join(',')
+  if(e>=0&&typeof window.showOpenFilePicker==='function'){
+   const key=['application/x-hwp','application/pdf','application/vnd.ms-excel','application/msword','application/vnd.ms-powerpoint','image/png','text/plain'][e]
+   try{
+    const [handle]=await window.showOpenFilePicker({id:"moaview"+e,multiple:false,excludeAcceptAllOption:true,types:[{description:w[e][0]+' 파일',accept:{[key]:suffix}}]})
+    if(handle)accept35(await handle.getFile(),e)
+    return
+   }catch(err){
+    if(err.name==='AbortError')return
+   }
+  }
+ }
+ z.click()
+}
+async function G(e) {
+  if (!(E || !e) && !(F() && !(await Y(!1, !1, !0)))) {
+    E = !0;
+    try {
+      let opened=e
+      if(e.file&&/\.(pdf|moa)$/i.test(e.name)){
+       try{
+        if(e.file.size>180*1024*1024)throw {user:'180MB 이하 문서만 지원합니다.'}
+        const result=await (await import('./js/lock34.js')).unlock(e.file,J)
+        if(!result){f();return}
+        if(result.file!==e.file){
+         const plain=new File([result.file],result.file.name,{type:R(N(result.file.name))})
+         if(L(plain.name)<0)throw {user:'지원하지 않는 문서 형식입니다.'}
+         opened={...e,file:plain,name:plain.name,size:plain.size,protected34:e.file,readonly34:result.readonly}
+        }
+       }catch(err){f();await q('보호 문서 열기',err.user||'암호를 확인할 수 없거나 손상된 파일입니다.');return}
+      }
+      (e.demo &&
+        !e.file &&
+        (e = {
+          ...e,
+          file: new File([await X("examples/" + e.demo)], e.name, {
+            type: R(N(e.name)),
+          }),
+        }),
+        (await Z(
+          opened.protected34?opened:e,
+          () => {
+            (f(), window.scrollTo(0, 0));
+          },
+          () => ae(e),
+          () => l.has(e.id),
+        )) &&
+          b &&
+          !e.fresh &&
+          (r.delete(e.id),
+          r.set(e.id, { ...e, when: Date.now() }),
+          r.size > 20 && r.delete(r.keys().next().value)));
+    } catch (t) {
+      (console.error(t),
+        f(),
+        await q(
+          "\uD30C\uC77C\uC744 \uC5F4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+          "\uC9C0\uC6D0 \uD615\uC2DD\uACFC \uD30C\uC77C \uC0C1\uD0DC\uB97C \uD655\uC778\uD55C \uD6C4 \uB2E4\uC2DC \uC5F4\uC5B4 \uC8FC\uC138\uC694.",
+        ));
+    } finally {
+      E = !1;
+    }
+  }
+}
+function V(e) {
+  if (!e) return;
+  if(/\.(zip|cbz|epub)$/i.test(e.name))return openBook(e)
+  if (L(e.name) < 0 && !/\.moa$/i.test(e.name)) {
+    q(
+      "\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uD615\uC2DD\uC785\uB2C8\uB2E4.",
+      "\uD55C\uAE00, PDF, \uC5D1\uC140, \uC6CC\uB4DC, PPT, \uC774\uBBF8\uC9C0 \uB610\uB294 \uD14D\uC2A4\uD2B8 \uD30C\uC77C\uC744 \uC120\uD0DD\uD558\uC138\uC694.",
+    );
+    return;
+  }
+  let t = JSON.stringify([e.name, e.lastModified, e.size]);
+  G({ file: e, id: t, name: e.name, size: e.size });
+}
+z.onchange = () => accept35(z.files[0],selected35);
+te.addEventListener("click", async (e) => {
+  if (F() || E) return;
+  const action=e.target.closest('[data-book]')?.dataset.book
+  if(action){
+   if(action==='shelf')return (await import('./js/books.js')).shelf(b)
+   if(action==='last')return openBook()
+   const comic=action==='comic'
+   selected35=comic?-2:-3
+   z.value=''
+   z.accept=window.AndroidSave?(comic?'application/zip,application/x-zip-compressed,application/vnd.comicbook+zip,application/x-cbz,application/octet-stream':'text/plain,application/epub+zip'):(comic?'.zip,.cbz':'.txt,.epub')
+   z.click()
+   return
+  }
+  const mode=e.target.closest('[data-work]')?.dataset.work
+  if(mode){(await import('./js/work.js')).workshop(mode);return}
+  let t = e.target.closest("[data-action]")?.dataset.action;
+  if (!t) return;
+  let a = e.target.closest("[data-key]")?.dataset.key;
+  if (t.startsWith("go")) B(+t.slice(2));
+  else if (t === "all") B(r.size ? 1 : 3);
+  else if (t === "choose") A();
+  else if (t.startsWith("type")) A(+t.slice(4));
+  else if (t === "theme")
+    ((c = c === "light" ? "dark" : "light"), k("theme", c), I(), f());
+  else if (t === "settings") le();
+  else if (t === "memo") {
+    let o = "\uC0C8 \uBA54\uBAA8.txt";
+    G({
+      name: o,
+      id: Date.now() + "",
+      file: new File([], o),
+      size: 0,
+      fresh: !0,
+    });
+  } else if (t === "open-item") G(ee(a));
+  else if (t === "star") ae(ee(a));
+  else if (t === "forget") (r.delete(a), f());
+  else if (
+    t === "clear" &&
+    (await M(
+      W[s] + " \uC804\uCCB4 \uC9C0\uC6B0\uAE30",
+      "\uBAA9\uB85D\uC758 \uAE30\uB85D\uACFC \uBCF4\uAD00\uD55C \uC0AC\uBCF8\uB9CC \uC9C0\uC6C1\uB2C8\uB2E4. \uAE30\uAE30\uC5D0 \uC788\uB294 \uC6D0\uBCF8\uC740 \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+      "\uC9C0\uC6B0\uAE30",
+    ))
+  ) {
+    if (s === 2)
+      try {
+        (await O("clear"), l.clear());
+      } catch {
+        x(
+          "\uBCF4\uAD00\uD568\uC744 \uC9C0\uC6B0\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
+        );
+      }
+    else {r.clear();import('./js/books.js').then(m=>{m.forgetLast();showResume()})}
+    f();
+  } else
+    t === "reset"
+      ? B(s)
+      : (t === "grid" || t === "list") && ((v = t), k("view", v), $());
+});
+var P = 0;
+window.addEventListener("dragenter", (e) => {
+  e.dataTransfer.types.includes("Files") &&
+    !i("dialog").open &&
+    (e.preventDefault(), P++, (i("#drop").hidden = !1));
+});
+window.addEventListener("dragleave", () => {
+  ((P = Math.max(P - 1, 0)), P || (i("#drop").hidden = !0));
+});
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => {
+  (e.preventDefault(),
+    (P = 0),
+    (i("#drop").hidden = !0),
+    i("dialog").open || V(e.dataTransfer.files[0]));
+});
+window.addEventListener("keydown", (e) => {
+  (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === "o" &&
+    !i("dialog").open &&
+    (e.preventDefault(), A());
+});
+f();
+O("getAll")
+  .then((e) => {
+    (e.forEach((t) => l.set(t.id, t)), $());
+  })
+  .catch(() => {});
+"launchQueue" in window &&
+  window.launchQueue.setConsumer(async (e) => {
+    e.files.length && V(await e.files[0].getFile());
+  });
+const formats = {
+  "application/epub+zip":"epub","application/x-epub+zip":"epub","application/epub":"epub",
+  "application/zip":"zip","application/x-zip-compressed":"zip","application/x-zip":"zip",
+  "application/vnd.comicbook+zip":"cbz","application/x-cbz":"cbz","application/cbz":"cbz","application/x-cbr+zip":"cbz","application/vnd.comicbook.zip":"cbz","application/x-comicbook+zip":"cbz",
+  "application/vnd.hancom.hwp+zip":"hwpx",
+  "application/x-hwp+zip":"hwpx",
+  "application/vnd.ms-word":"doc",
+  "application/x-msword":"doc",
+  "application/x-mspowerpoint":"ppt",
+  "application/excel":"xls",
+  "text/comma-separated-values":"csv",
+  "image/x-ms-bmp":"bmp",
+  "image/vnd.microsoft.icon":"ico",
+  "image/pjpeg":"jpg",
+  "text/html":"html","text/css":"css","text/javascript":"js","application/javascript":"js",
+  "text/x-log":"log","application/x-subrip":"srt","text/srt":"srt","text/x-ini":"ini",
+  "application/yaml":"yaml","application/x-yaml":"yaml","text/yaml":"yaml","text/x-yaml":"yml",
+  "text/x-markdown":"md",
+  "application/x-hwp": "hwp",
+  "application/hwp": "hwp",
+  "application/haansofthwp": "hwp",
+  "application/vnd.hancom.hwp": "hwp",
+  "application/vnd.haansoft.hwp": "hwp",
+  "application/x-hangul": "hwp",
+  "application/hangul": "hwp",
+  "application/vnd.hwp": "hwp",
+  "application/hwp+zip": "hwpx",
+  "application/vnd.hancom.hwpx": "hwpx",
+  "application/haansofthwpx": "hwpx",
+  "application/vnd.haansoft.hwpx": "hwpx",
+  "application/x-hwpx": "hwpx",
+  "application/hwpx": "hwpx",
+  "application/vnd.hancom.hwpx+zip": "hwpx",
+  "application/pdf": "pdf",
+  "application/x-pdf": "pdf",
+  "application/vnd.ms-excel": "xls",
+  "application/x-msexcel": "xls",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    "docx",
+  "application/vnd.ms-powerpoint": "ppt",
+  "application/mspowerpoint": "ppt",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+    "pptx",
+  "text/plain": "txt",
+  "text/csv": "csv",
+  "application/csv": "csv",
+  "text/tab-separated-values": "tsv",
+  "text/markdown": "md",
+  "application/json": "json",
+  "text/xml": "xml",
+  "application/xml": "xml",
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/bmp": "bmp",
+  "image/avif": "avif",
+  "image/svg+xml": "svg",
+  "image/x-icon": "ico",
+};
+let finished;
+window.saveNative = async (blob, name, share=false) => {
+  if(share)return window.sendWindows(blob,name,false)
+  window.downloadOnly=false;window.savedCopyName=name
+  if(!window.AndroidSave){
+   try{
+    if(window.showSaveFilePicker&&navigator.userActivation?.isActive){
+     const handle=await showSaveFilePicker({suggestedName:name})
+     const writer=await handle.createWritable()
+     await writer.write(blob);await writer.close();window.savedCopyName=handle.name;return true
+    }
+   }catch(err){if(err.name==='AbortError')return false}
+   window.downloadOnly=true;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),90000);return true
+  }
+  if (finished) return false;
+  try {
+    if (!AndroidSave.start(name, blob.type || "application/octet-stream"))
+      return false;
+    for (let n = 0; n < blob.size; n += 196608) {
+      const chunk = await new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => res(reader.result.split(",")[1]);
+        reader.onerror = rej;
+        reader.readAsDataURL(blob.slice(n, n + 196608));
+      });
+      if (!AndroidSave.append(chunk)) return false;
+    }
+    return await new Promise((resolve) => {
+      finished = resolve;
+      if(share)AndroidSave.share();else AndroidSave.commit();
+    });
+  } catch (e) {
+    return false;
+  } finally {
+    finished = null;
+  }
+};
+window.savedResult = (ok) => finished?.(ok);
+{
+ let open=null
+ const decode=s=>Uint8Array.fromBase64(s)
+ const cancel=()=>{open?.dialog.remove();open=null}
+ window.moaFile={
+  cancel,
+  begin(b64,size){
+   if(E||F()||!size||size>180*1024*1024)return false
+   const name=new TextDecoder().decode(decode(b64))
+   if(L(name)<0&&!/\.(epub|zip|cbz)$/i.test(name))return false
+   cancel()
+   const dialog=document.createElement('dialog')
+   dialog.style.padding='24px'
+   dialog.style.overflowWrap='anywhere'
+   dialog.oncancel=e=>e.preventDefault()
+   dialog.textContent=name+' 여는 중…'
+   document.body.append(dialog)
+   dialog.showModal()
+   open={name,size,dialog,parts:[],count:0}
+   return true
+  },
+  append(b64){
+   if(!open)return false
+   const chunk=decode(b64)
+   open.count+=chunk.length
+   if(open.count>open.size)return false
+   open.parts.push(chunk)
+   open.dialog.textContent=open.name+' · '+Math.round(100*open.count/open.size)+'%'
+   return true
+  },
+  finish(){
+   if(!open||open.count!==open.size||E||F())return false
+   const file=new File(open.parts,open.name,{type:R(N(open.name))})
+   if(file.size!==open.size)return false
+   cancel()
+   V(file)
+   return true
+  }
+ }
+}
+let held=null
+async function refreshAwake(){
+ const on=D('awake',false)&&!document.hidden
+ if(window.AndroidSave?.stayOn){AndroidSave.stayOn(on);return}
+ try{
+  if(!on){await held?.release();held=null}
+  else if(!held||held.released)held=await navigator.wakeLock.request('screen')
+ }catch{if(on)x('이 기기에서는 화면 켜기를 유지할 수 없습니다.')}
+}
+document.addEventListener('visibilitychange',refreshAwake)
+refreshAwake()
+
+let seq15=0
+const requests=new Map()
+window.chrome?.webview?.addEventListener('message',e=>{
+ const i=e.data.indexOf(' '),key=e.data.slice(0,i),val=e.data.slice(i+1)
+ requests.get(key)?.(val)
+})
+function sendWin(action,data=''){
+ const key=String(++seq15)
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{requests.delete(key);reject(Error('timeout'))},30000)
+  requests.set(key,val=>{clearTimeout(timer);requests.delete(key);val==='error'?reject(Error(action)):resolve(val)})
+  window.chrome.webview.postMessage(key+' '+action+' '+data)
+ })
+}
+const encoded=blob=>new Promise((resolve,reject)=>{
+ const reader=new FileReader()
+ reader.onload=()=>resolve(reader.result.split(',')[1])
+ reader.onerror=reject;reader.readAsDataURL(blob)
+})
+window.captureWindows=async()=>{
+ const r=document.querySelector('#stage').getBoundingClientRect(),w=innerWidth,h=innerHeight
+ const data=await sendWin('capture')
+ const original=await createImageBitmap(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/png'}))
+ try{
+  if(w!==innerWidth||h!==innerHeight)throw Error('resize')
+  const sx=original.width/w,sy=original.height/h
+  const x=Math.ceil(r.left*sx),y=Math.ceil(r.top*sy)
+  return await createImageBitmap(original,x,y,Math.floor(r.right*sx)-x,Math.floor(r.bottom*sy)-y)
+ }finally{original.close()}
+}
+let sending=false
+window.openService21=k=>sendWin(k)
+window.sendWindows=async(blob,name,copy,action="share")=>{
+ if(sending)return false
+ sending=true
+ try{
+  if(copy)return await sendWin('copy',await encoded(blob))
+  await sendWin('begin',name.replace(/[\\/:*?"<>|]/g,'_'))
+  for(let i=0;i<blob.size;i+=524288)await sendWin('append',await encoded(blob.slice(i,i+524288)))
+  return await sendWin(action)
+ }catch{return false}finally{sending=false}
+}
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey&&e.shiftKey&&e.code==='KeyS'&&!document.querySelector('dialog[open]')){
+  const b=document.querySelector('[data-action=snapshot]')
+  if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}
+ }
+},true)
+
+window.offerCopy=async file=>{
+ const isZip=/\.zip$/i.test(file.name)
+ const title=window.downloadOnly?'다운로드 요청 완료':'사본 저장 완료'
+ const action=await J(title,'<p class="saved19">'+y(file.name)+'</p><p class="subtext">'+Q(file.size)+(isZip?' · 압축을 푼 뒤 파일을 열어 주세요.':' · 방금 저장한 내용으로 사본을 열까요?')+'</p>',isZip?'확인':'사본 열기',null,'savedDialog',isZip?'':'닫기')
+ if(action&&!isZip)V(file)
+}
+
+;(()=>{
+const guide={
+ '파일과 공유':{
+ choose:['한 번 열기','기본 연결 앱을 바꾸지 않고 문서를 엽니다.'],memo:['새 메모','텍스트를 작성해 TXT로 저장합니다.'],go0:['홈','파일 열기와 자주 쓰는 도구로 돌아갑니다.'],go1:['최근 파일','최근에 연 문서를 찾아 다시 엽니다.'],go2:['즐겨찾기','별표로 표시한 문서를 모아 봅니다.'],starred:['별표','현재 파일을 즐겨찾기에 추가하거나 해제합니다.'],settings:['설정','PDF 넘김 방식과 화면 유지 등 사용 환경을 조정합니다.'],theme:['화면 테마','밝은 화면과 어두운 화면을 전환합니다.'],save:['사본 저장','암호 설정에서 열기 암호와 편집 암호를 따로 선택합니다. PDF는 PDF로, 다른 형식은 암호를 설정하면 모아뷰 전용 .moa로 저장됩니다.'],shareFile:['공유','Gmail에 문서를 첨부하거나 다른 앱으로 보냅니다. 수신자와 첨부를 확인하세요.'],snapshot:['캡처','화면에서 범위를 드래그하고 손을 떼면 바로 표시하거나 공유할 수 있습니다.'],logo26:['로고 추출','현재 보던 위치에서 휠이나 두 손가락으로 확대하고 로고를 드래그하세요. 배경을 제거해 PNG로 저장합니다.'],help26:['기능 도움말','메뉴 이름이나 설명을 검색합니다. 모바일에서는 버튼을 길게 눌러도 됩니다.']},
+ '문서 보기':{
+ side:['쪽 목록','짧게 누르면 해당 쪽으로 이동합니다. 한 쪽을 길게 누르고 위아래로 끌면 순서가 바뀝니다. PC에서는 마우스로 끌어 놓으세요. 체크한 쪽은 아래에서 순서를 바꾸거나 회전·삭제할 수 있습니다. 체크하지 않으면 현재 쪽이 대상입니다.'],quality:['선명도','기본·선명하게·더 선명하게 순으로 변경합니다. 원본 화질은 그대로입니다.'],fitPage:['쪽 맞춤','현재 페이지 전체가 한 화면에 들어오도록 조정합니다.'],fit:['너비 맞춤','확대 배율을 초기화해 문서를 화면 폭에 맞춥니다.'],expand:['전체 도구','가려진 PDF 편집 도구를 여러 줄로 펼치거나 접습니다.'],layout24:['한글 보정','한글 문서의 글자 겹침과 위쪽 테두리를 보정해 표시합니다.'],more:['확대','문서만 확대합니다. 두 손가락이나 Ctrl과 마우스 휠도 사용할 수 있습니다.'],less:['축소','본문의 표시 배율을 낮춥니다.'],prev:['이전 쪽','바로 앞 페이지로 이동합니다.'],next:['다음 쪽','바로 뒤 페이지로 이동합니다.'],read:['읽기','문서에서 추출한 본문과 원래 화면 사이를 전환합니다.'],find:['검색','텍스트가 있는 문서에서 원하는 단어를 찾습니다.'],etc:['더 보기','파일 정보와 추가 작업을 확인합니다.'],close:['닫기','현재 화면을 닫습니다. 저장하지 않은 편집 내용을 확인하세요.']},
+ 'PDF 편집':{
+ range:['범위 선택','1, 3-5처럼 입력하거나 홀수·짝수 쪽, 선택 반전을 사용합니다.'],merge:['PDF 병합','PDF 여러 개를 합칩니다. 문서에서는 선택한 쪽 앞이나 뒤에 삽입할 수 있습니다.'],split:['쪽 분리','원하는 쪽을 한 PDF로 추출하거나 한 쪽씩 나눠 ZIP으로 저장합니다.'],del:['쪽 삭제','선택한 쪽을 삭제합니다. 선택이 없으면 현재 쪽에 적용하며 한 쪽 이상 남겨야 합니다.'],ccw:['왼쪽 회전','선택한 쪽 또는 현재 쪽을 반시계 방향으로 90도 돌립니다.'],cw:['오른쪽 회전','선택한 쪽 또는 현재 쪽을 시계 방향으로 90도 돌립니다.'],move:['쪽 이동','선택한 쪽을 원하는 번호로 옮깁니다. PC에서는 축소판을 끌어도 됩니다.'],dup:['쪽 복제','선택한 페이지의 복사본을 마지막 선택 쪽 뒤에 넣습니다.'],blank:['빈 쪽 삽입','현재 쪽 또는 마지막 선택 쪽과 같은 크기의 빈 쪽을 추가합니다.'],reverse:['역순 정렬','여러 쪽을 선택하면 그 쪽끼리 순서를 뒤집습니다. 1쪽 이하 선택 시 전체가 뒤집힙니다.'],undoPage:['편집 취소','마지막 페이지 편집을 되돌립니다. 편집 이력은 문서를 닫을 때 사라집니다.'],redo:['다시 실행','취소했던 페이지 편집을 다시 적용합니다.'],organize:['쪽 관리','축소판을 보며 순서를 바꾸고 회전하거나 제외할 쪽을 지정합니다.']},
+ '변환과 편집':{
+ compress:['용량 줄이기','기본값은 3단계 강하게입니다. 지원되는 보호 PDF는 본문과 보안 설정을 유지하고 삽입된 그림만 압축합니다. PDF 자동 4·5단계는 작은 파일의 본문을 유지하고 큰 파일은 이미지 변환과 비교합니다. 계산 취소로 중단할 수 있습니다. 검색이 필요하면 본문 유지를 선택하세요.'],images:['PDF → 이미지','페이지를 JPG나 PNG로 변환합니다. 여러 쪽은 ZIP으로 저장합니다.'],word:['PDF → 워드','추출 가능한 본문을 DOCX로 저장합니다. 표와 그림 배치, 스캔 글자 인식은 지원하지 않습니다.'],photos:['사진 → PDF','이미지를 여러 장 선택하고 순서와 용지 크기를 정해 PDF로 묶습니다.'],toggle:['필기 및 편집','필기 도구를 열거나 닫습니다. 이미지는 회전과 자르기도 가능합니다.'],wordEdit:['워드 편집','편집 가능한 DOCX의 문단 내용을 수정하고 새 파일로 저장합니다.'],replace:['찾아 바꾸기','일치하는 문구를 찾아 새 문구로 바꿉니다. 저장 후 서식을 확인하세요.'],pen:['펜','원하는 색과 굵기로 선을 그립니다.'],high:['형광펜','글 위에 반투명한 색을 칠합니다.'],txt:['글자','문서에서 글자를 넣을 위치를 누른 뒤 내용을 입력합니다.'],rotate:['회전','이미지나 해당 쪽을 시계 방향으로 돌립니다.'],crop:['자르기','남길 이미지 영역을 드래그한 뒤 자르기 적용을 누릅니다.'],applyCrop:['자르기 적용','선택 영역만 남깁니다. 저장하기 전에 결과를 확인하세요.'],undo:['실행 취소','가장 최근의 편집 또는 표시를 되돌립니다.'],view:['이동','그리기를 멈추고 확대된 화면을 이동합니다.'],box:['사각형','드래그한 영역에 사각형 테두리를 그립니다.'],arrow:['화살표','시작점에서 강조할 방향으로 드래그합니다.']},
+ '투명 로고 만들기':{
+ bg26:['배경 제거','테두리와 이어진 비슷한 색을 지웁니다. 미리보기에서 지울 배경을 직접 눌러도 됩니다.'],inside26:['안쪽도 제거','글자 구멍처럼 둘러싸인 같은 색도 지웁니다. 로고의 흰 부분을 살리려면 끄세요.'],trim26:['여백 자르기','투명한 외곽 여백을 잘라 로고 크기에 맞춥니다.'],tol26:['색상 허용 범위','오른쪽으로 밀면 더 넓은 색 범위를 지웁니다. 로고가 사라지면 낮추세요.'],dark:['배경 확인','체크무늬와 어두운 배경을 전환합니다. 확인용 배경은 저장되지 않습니다.'],auto:['자동 색상','선택 영역 테두리에서 가장 많이 보이는 색으로 재설정합니다.'],pan:['화면 이동','확대 후 드래그로 위치를 바꿉니다. 다시 누르면 범위를 선택합니다.'],all:['전체 선택','보이는 원본 전체에서 배경을 제거합니다.'],back:['다시 선택','원래 페이지로 돌아가 로고 위치를 다시 지정합니다.'],saveLogo:['PNG 저장','투명도를 유지하는 PNG로 저장합니다. 한글이나 PPT에 그림으로 삽입하세요.']}}
+guide['목록과 설정']={
+ star:['즐겨찾기 변경','파일을 즐겨찾기에 넣거나 뺍니다.'],forget:['최근 기록 제거','기기에 저장된 원본을 유지하고 최근 목록에서만 지웁니다.'],reset:['검색 초기화','입력한 검색어와 파일 형식 필터를 지웁니다.'],grid:['카드 보기','파일을 미리보기 중심으로 표시합니다.'],list:['목록 보기','파일을 한 줄씩 모아 봅니다.'],clear:['목록 비우기','원본을 유지하고 목록의 기록만 정리합니다.'],screen:['화면 켜 두기','설정에서 문서를 읽는 동안 화면이 꺼지지 않도록 요청할 수 있습니다.'],appDetails20:['앱 정보 열기','휴대폰의 앱 정보에서 기본 앱 연결을 변경합니다.']}
+guide['캡처와 공유']={
+ copy15:['캡처 복사','편집한 캡처를 클립보드로 복사합니다.'],save15:['캡처 저장','표시한 영역을 PNG 이미지로 저장합니다.'],send15:['바로 공유','편집한 영역을 AI 앱이나 Gmail에 전달하거나, 이미지가 삽입된 한글·PPT 문서를 만듭니다.'],back15:['범위 변경','원래 화면에서 캡처할 부분을 다시 드래그합니다.'],reset15:['전체 캡처','화면에 보이는 문서 영역 전체를 선택해 편집합니다.'],gmail:['Gmail 첨부','문서 상단 공유에서는 문서 파일을, 캡처에서는 PNG를 첨부합니다. 전송 전 파일과 받는 사람을 확인하세요.']}
+const db=Object.assign({},...Object.values(guide))
+Object.assign(db,{delete:db.del,reduce19:db.compress,highlight:db.high,text:db.txt,plus:db.more,minus:db.less,save15:db.save,undo15:db.undo,back15:db.back,reset15:db.all,send15:['바로 공유','편집한 캡처를 AI 앱, Gmail, 한글, PowerPoint 등으로 전달합니다.'],copy15:['복사','표시한 이미지를 클립보드에 복사합니다.'],add:['파일 추가','변환할 파일을 선택 목록에 추가합니다.'],remove:['제외','목록에서만 제외하며 원본 파일은 지워지지 않습니다.'],omit:['쪽 제외','저장할 PDF에서 이 쪽을 제외합니다. 다시 누르면 복원됩니다.'],grid:['카드 보기','미리보기 중심으로 파일을 표시합니다.'],list:['목록 보기','파일을 한 줄씩 모아서 표시합니다.'],clear:['목록 비우기','표시된 기록을 정리합니다. 원본은 그대로입니다.']})
+function info(b){
+ const d=b.dataset
+ if(d.pdf==='fit')return db.fitPage
+ if(d.pdf==='undo')return db.undoPage
+ if(d.l==='save')return db.saveLogo
+ if(d.do==='up'||d.do==='prev')return ['앞으로 이동','목록에서 파일이나 페이지를 한 칸 앞으로 옮깁니다.']
+ if(d.do==='down'||d.do==='after')return ['뒤로 이동','목록에서 파일이나 페이지를 한 칸 뒤로 옮깁니다.']
+ if(b.id==='line15')return ['크기 조절','펜 굵기나 글자 크기를 조절합니다.']
+ if(d.route)return ['바로 공유',d.route==='4'?'캡처한 PNG를 메일에 파일로 첨부합니다.':d.route==='5'||d.route==='6'?'캡처가 들어간 새 문서를 만듭니다. 다른 이름으로 저장하세요.':'대상 앱에 캡처를 전달합니다. 전송 전에 내용을 확인하세요.']
+ if(d.level)return ['압축 수준','선택한 단계로 변환하고 저장 전 용량을 비교합니다.']
+ if(b.closest('.thumb25'))return db.side
+ if(d.action?.startsWith('type'))return ['형식별 열기','해당 형식만 선택할 수 있습니다. 파일이 보이지 않으면 한 번 열기를 이용하세요.']
+ if(d.action?.startsWith('color')||d.col)return ['색상','다음에 그릴 표시의 색상을 정합니다.']
+ if(d.do==='run')return ['작업 실행','현재 설정으로 처리합니다. 결과가 준비되면 사본으로 저장할 수 있습니다.']
+ if(b.matches('[data-help26]'))return db.help26
+ return db[d.pdf||d.work||d.do||d.l||d.pen||d.action||b.id]
+}
+let tip,tid,origin,blocked,until=0
+const target=e=>e.target.closest?.('button,input[type=checkbox],input[type=range]')
+function hide(){clearTimeout(tid);tip?.remove();tip=null}
+function show(b){
+ const a=info(b);if(!a||!b.isConnected)return
+ hide();tip=document.createElement('div');tip.className='tip26';tip.setAttribute('role','tooltip')
+ const name=document.createElement('strong');name.textContent=a[0];tip.append(name,document.createTextNode(a[1]))
+ ;(b.closest('dialog')||document.body).append(tip)
+ const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight
+ tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.x+r.width/2-w/2))+'px'
+ tip.style.top=Math.max(6,r.bottom+h+10<innerHeight?r.bottom+8:r.top-h-8)+'px'
+ tid=setTimeout(hide,5100)
+}
+document.addEventListener('pointerover',e=>{const b=target(e);if(e.pointerType!=='mouse'||!b||b.contains(e.relatedTarget)||!info(b))return;hide();tid=setTimeout(()=>show(b),370)},true)
+document.addEventListener('pointerout',e=>{const b=target(e);if(e.pointerType==='mouse'&&b&&!b.contains(e.relatedTarget))hide()},true)
+document.addEventListener('focusin',e=>{const b=target(e);if(b?.matches(':focus-visible')&&info(b)){hide();tid=setTimeout(()=>show(b),430)}},true)
+document.addEventListener('focusout',hide,true)
+document.addEventListener('pointerdown',e=>{hide();blocked=null;origin=null;const b=target(e);if(e.pointerType==='mouse'||!b||b.closest('.thumb25')||!info(b)||!b.matches('button'))return
+ origin=[e.clientX,e.clientY];tid=setTimeout(()=>{blocked=b;until=Date.now()+15000;show(b)},530)},true)
+document.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>11){origin=null;hide()}},true)
+for(const event of ['pointercancel','pointerup'])document.addEventListener(event,()=>{if(origin&&!blocked)clearTimeout(tid);origin=null},true)
+document.addEventListener('contextmenu',e=>{if(origin&&target(e))e.preventDefault()},true)
+document.addEventListener('scroll',hide,true)
+document.addEventListener('keydown',hide,true)
+document.addEventListener('click',e=>{
+ if(blocked&&blocked.contains(e.target)&&Date.now()<until){e.preventDefault();e.stopImmediatePropagation();blocked=null;return}
+ hide()
+ if(!e.target.closest('[data-help26]'))return
+ e.stopImmediatePropagation()
+ const d=document.createElement('dialog');d.className='manual26'
+ d.innerHTML='<div class="lh26"><strong>기능 도움말</strong><button aria-label="닫기">×</button></div><input type="search" placeholder="기능 검색 · 회전, 로고, 압축…" aria-label="도움말 검색"><p>마우스를 올리거나 휴대폰에서 버튼을 길게 눌러 설명을 확인하세요.</p><section></section>'
+ document.body.append(d);d.onclose=()=>d.remove();d.querySelector('button').onclick=()=>d.close()
+ const list=d.querySelector('section'),input=d.querySelector('input')
+ input.oninput=()=>{list.replaceChildren()
+ const term=input.value.replace(/\s/g,'').toLowerCase()
+ for(const [title,items] of Object.entries(guide)){
+ const results=Object.values(items).filter(pair=>(title+pair.join('')).replace(/\s/g,'').toLowerCase().includes(term))
+ if(results.length){const h=document.createElement('h3');h.textContent=title;list.append(h)
+ for(const [name,desc] of results){const p=document.createElement('p'),b=document.createElement('b');b.textContent=name;p.append(b,document.createTextNode(desc));list.append(p)}}
+ }
+ if(!list.children.length)list.textContent='검색어를 바꿔 보세요.'
+ list.scrollTop=0}
+ input.oninput();d.showModal()
+},true)
+})()
+
+showResume()
