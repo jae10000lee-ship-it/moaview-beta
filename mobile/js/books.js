@@ -352,13 +352,121 @@ function lastBook(action,file,id='last'){
   }
  })
 }
-export function forgetLast(){
- localStorage.removeItem('lastBook40')
- lastBook('delete').catch(()=>{})
+const list51=()=>JSON.parse(localStorage.getItem('resume51')||'[]')
+const hide51=key=>'excluded51:'+key
+const id51=async file=>'book41:'+file.name+':'+file.size+':'+await identify(file)
+const path51=key=>'resume:'+key
+let epoch51=0,expanded51=false,import51,busy51=false
+function write51(list){
+ localStorage.setItem('resume51',JSON.stringify(list))
+ refresh()
 }
-export async function reader(file,remember){
+function touch51(key,name,at){
+ if(localStorage.getItem(hide51(key)))return
+ const items=list51().filter(x=>x.key!==key)
+ items.unshift({key,name,at})
+ write51(items)
+}
+async function add51(file,explicit=false){
+ const epoch=epoch51
+ const key=await id51(file)
+ if(!explicit&&localStorage.getItem(hide51(key)))return
+ const known=list51().some(x=>x.key===key)
+ if(!known||explicit)await lastBook('put',file,path51(key))
+ if(epoch!==epoch51||!explicit&&localStorage.getItem(hide51(key))){
+  await lastBook('delete',null,path51(key));return
+ }
+ if(explicit)localStorage.removeItem(hide51(key))
+ touch51(key,file.name,JSON.parse(localStorage.getItem(key)||'{}').at||'시작 전')
+}
+async function migrate51(){
+ if(!localStorage.getItem('lastBook40'))return
+ if(!import51)import51=(async()=>{
+  const file=await lastBook('get')
+  if(file&&localStorage.getItem('lastBook40'))await add51(file)
+  localStorage.removeItem('lastBook40')
+  await lastBook('delete')
+ })().finally(()=>import51=null)
+ return import51
+}
+export function forgetLast(){
+ epoch51++
+ const items=list51()
+ localStorage.removeItem('lastBook40')
+ localStorage.removeItem('resume51')
+ for(const item of items)lastBook('delete',null,path51(item.key)).catch(()=>{})
+ lastBook('delete').catch(()=>{})
+ refresh()
+}
+export function resumeList51(root,notice){
+ if(!root.isConnected)return
+ migrate51().catch(()=>notice('이전 책을 불러오지 못했습니다. 파일 추가로 다시 열어 주세요.'))
+ if(!root.firstChild){
+  root.innerHTML='<div class="head51"><b>이어 읽기 <em></em></b><button class="more51"></button><button class="add51">＋ 파일 추가</button></div><input type="file" hidden multiple><div class="items51"></div>'
+  const input=root.querySelector('input')
+  input.accept=window.AndroidSave?'text/plain,application/epub+zip,application/zip,application/x-zip-compressed,application/vnd.comicbook+zip,application/x-cbz,application/octet-stream':'.txt,.epub,.zip,.cbz'
+  root.querySelector('.add51').onclick=()=>{input.value='';input.click()}
+  root.querySelector('.more51').onclick=()=>{expanded51=!expanded51;refresh()}
+  input.onchange=async()=>{
+   const files=Array.from(input.files),epoch=epoch51
+   if(!files.length)return
+   const btn=root.querySelector('.add51')
+   let rejected=0
+   btn.disabled=true
+   for(const [i,file] of files.entries()){
+    if(epoch!==epoch51)break
+    btn.textContent=(i+1)+' / '+files.length
+    try{
+     if(!file.size||!/[.](txt|epub|zip|cbz)$/i.test(file.name)||(/[.](txt|epub)$/i.test(file.name)&&file.size>64000000))throw Error()
+     if(!/[.]txt$/i.test(file.name)){
+      const entries=await archive(file)
+      if(/[.]epub$/i.test(file.name)?!entries.has('META-INF/container.xml'):![...entries.keys()].some(n=>/[.](png|jpe?g|avif|gif|bmp|webp)$/i.test(n)))throw Error()
+     }
+     await add51(file,true)
+    }catch{rejected++}
+   }
+   btn.disabled=false;btn.textContent='＋ 파일 추가';input.value=''
+   if(rejected)notice(rejected+'개를 추가하지 못했습니다. 파일 형식과 저장 공간을 확인하세요.')
+  }
+ }
+ const items=list51(),list=root.querySelector('.items51'),more=root.querySelector('.more51')
+ root.querySelector('em').textContent=items.length+'권'
+ more.hidden=items.length<=3
+ more.textContent=expanded51?'접기':'전체 보기'
+ list.replaceChildren()
+ for(const item of items.slice(0,expanded51?items.length:3)){
+  const row=document.createElement('div')
+  row.innerHTML='<button data-book="last"><i></i><span><b></b><small></small></span></button><button class="remove51">제외</button>'
+  const open=row.firstChild,remove=row.lastChild
+  open.querySelector('b').textContent=item.name
+  open.title=item.name
+  open.querySelector('i').textContent=item.name.split('.').pop().toUpperCase()
+  const saved=JSON.parse(localStorage.getItem(item.key)||'{}')
+  open.querySelector('small').textContent=saved.at||item.at
+  open.onclick=async e=>{
+   e.stopPropagation()
+   if(busy51)return
+   busy51=true;open.disabled=true
+   try{
+    const file=await lastBook('get',null,path51(item.key))
+    if(!file)fail('파일 추가로 다시 등록해 주세요.')
+    await reader(file,true,null,item.key)
+   }catch(err){notice(err.message||'책을 열 수 없습니다.')}
+   finally{busy51=false;open.disabled=false}
+  }
+  remove.setAttribute('aria-label',item.name+' 이어 읽기에서 제외')
+  remove.onclick=()=>{
+   localStorage.setItem(hide51(item.key),'1')
+   write51(list51().filter(x=>x.key!==item.key))
+   lastBook('delete',null,path51(item.key)).catch(()=>{})
+   notice('이어 읽기에서 제외했습니다. 파일 추가로 다시 넣을 수 있습니다.')
+  }
+  list.append(row)
+ }
+}
+export async function reader(file,remember,onExit48,resumeKey51){
  if(document.querySelector('#book40'))return
- if(!file)file=await lastBook('get')
+
  if(!file)fail('마지막 파일을 다시 선택하세요.')
  const comic=/\.(zip|cbz)$/i.test(file.name)
  const txt=/\.txt$/i.test(file.name)
@@ -386,7 +494,7 @@ export async function reader(file,remember){
  let anchor=state.anchor
  if(current||fraction>0){
   const decision=await resume(file.name,comic?(current+1)+' / '+pages.length+'쪽':(fraction*100).toFixed(1)+'%')
-  if(!decision)return
+  if(!decision){onExit48?.();return}
   if(decision==='start'){current=0;fraction=0;anchor=null}
  }
  if(document.querySelector('#book40'))return
@@ -422,18 +530,72 @@ export async function reader(file,remember){
  <footer><button id="prev40" aria-label="이전">‹</button><input type="range" aria-label="읽는 위치" min="0" max="1000"><output></output><button id="next40" aria-label="다음">›</button></footer>`
  const $=s=>box.querySelector(s),stage=$('main'),body=$('article'),settings=$('section'),slider=$('footer input')
  $('strong').textContent=file.name
- let timer,observer,serial=0,stored=false
+ let timer,observer,serial=0
  const urls=new Map()
  const continuous=()=>comic&&prefs.mode==='scroll'
  const distance=()=>Math.max(0,stage.scrollHeight-stage.clientHeight)
  const status=()=>comic?(current+1)+' / '+pages.length:(fraction*100).toFixed(1)+'%'
  const spans=[],starts=new WeakMap()
+ // Keep the original character coordinates for saved positions, images, search and bookmarks.
+ const windowed=!comic&&text.length>36000
+ let first50=0,last50=text.length,scale50=1,above50,below50,painting50=false
+ const imageOffsets=[]
+ if(windowed&&pages.images?.length){
+  let pos=-1
+  for(const src of pages.images){pos=text.indexOf('\uFFFC',pos+1);if(pos<0)break;imageOffsets.push(pos)}
+ }
+ function boundary50(i){
+  if(i<=0||i>=text.length)return Math.max(0,Math.min(text.length,i))
+  const n=text.slice(i,i+600).indexOf('\n')
+  if(n>=0)return i+n+1
+  if(/[\uDC00-\uDFFF]/.test(text[i]))i++
+  return i
+ }
+ function fill50(offset,through=offset){
+  if(!windowed)return
+  painting50=true
+  const a=boundary50(offset-6500),b=boundary50(through+8500)
+  first50=a;last50=b
+  clear();spans.length=0
+  const spacer=()=>{const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.style.pointerEvents='none';body.append(el);return el}
+  above50=spacer()
+  renderText43()
+  below50=spacer()
+  above50.style.height=Math.round(a*scale50)+'px'
+  below50.style.height=Math.round((text.length-b)*scale50)+'px'
+  painting50=false
+ }
+ function show50(offset,through=offset){
+  if(windowed&&(offset<first50||through>=last50&&last50<text.length))fill50(offset,through)
+ }
+ function seek50(ratio,at){
+  const offset=Math.min(text.length,Math.max(0,at?.offset??Math.round(text.length*ratio)))
+  fill50(offset)
+  if(!at&&ratio<=0)stage.scrollTop=0
+  else if(!at&&ratio>=1)stage.scrollTop=distance()
+  else restoreAnchor(at||{offset,dy:12})
+ }
+ function scroll50(){
+  if(!windowed||painting50||!above50||!box.open)return
+  const rect=stage.getBoundingClientRect()
+  const a=above50.getBoundingClientRect().bottom-rect.top
+  const b=below50.getBoundingClientRect().top-rect.top
+  const margin=Math.max(750,stage.clientHeight)
+  if(!(first50&&a>-margin||last50<text.length&&b<stage.clientHeight+margin))return
+  if(a>16||b<16){
+   const ratio=stage.scrollTop/Math.max(1,distance())
+   seek50(ratio)
+  }else{
+   const at=textAnchor()
+   if(at){fill50(at.offset);restoreAnchor(at)}
+  }
+ }
  function locate43(offset){
   for(const span of spans)if(offset<=span.start+span.node.length)return [span.node,Math.max(0,offset-span.start)]
   return [body,body.childNodes.length]
  }
  function renderText43(){
-  let start=0
+  let start=first50
   function append(end){
    const node=document.createTextNode(text.slice(start,end))
    starts.set(node,start);spans.push({node,start});body.append(node)
@@ -465,7 +627,9 @@ export async function reader(file,remember){
     }
    },{root:stage,rootMargin:'80% 0px'})
    for(let i=0;i<pages.images.length;i++){
-    const end=text.indexOf('\uFFFC',start)
+    const end=windowed?imageOffsets[i]:text.indexOf('\uFFFC',start)
+    if(end==null||end>=last50)break
+    if(end<start)continue
     if(end<0)break
     append(end);start=end+1
     const img=new Image()
@@ -474,7 +638,7 @@ export async function reader(file,remember){
     body.append(img);observer.observe(img)
    }
   }
-  append(text.length)
+  append(last50)
  }
  const star=$('#star41')
  function starState(){
@@ -501,6 +665,7 @@ export async function reader(file,remember){
  function restoreAnchor(anchor){
   if(!anchor||comic||anchor.offset>text.length)return
   const range=document.createRange()
+  show50(anchor.offset)
   range.setStart(...locate43(anchor.offset));range.collapse(true)
   stage.scrollTop+=range.getBoundingClientRect().top-stage.getBoundingClientRect().top-anchor.dy
   progress()
@@ -542,7 +707,7 @@ export async function reader(file,remember){
   try{
    localStorage.setItem(key,JSON.stringify({...state,page:current,fraction,anchor:textAnchor(),mode:comic?prefs.mode:undefined,time:Date.now(),at:status(),percent:comic?(current+1)*100/pages.length:fraction*100}))
    localStorage.removeItem(oldKey)
-   if(stored)localStorage.setItem('lastBook40',JSON.stringify({name:file.name,status:status()}))
+
   }catch{}
  }
  function progress(){
@@ -558,6 +723,9 @@ export async function reader(file,remember){
    current=low
    const el=body.children[current]
    fraction=Math.max(0,(stage.scrollTop-el.offsetTop)/Math.max(1,el.offsetHeight))
+  }else if(windowed){
+   const at=textAnchor()
+   fraction=stage.scrollTop<=0?0:distance()-stage.scrollTop<2?1:at?at.offset/text.length:stage.scrollTop/Math.max(1,distance())
   }else fraction=distance()?stage.scrollTop/distance():0
   $('output').textContent=status()
   slider.value=comic?current:fraction*1000
@@ -570,7 +738,8 @@ export async function reader(file,remember){
    stage.scrollTop=el.offsetTop+ratio*el.offsetHeight
   }else{
    if(comic)showPage()
-   stage.scrollTop=distance()*ratio
+   if(windowed)seek50(ratio)
+   else stage.scrollTop=distance()*ratio
   }
   progress()
  }
@@ -607,7 +776,7 @@ export async function reader(file,remember){
   const el=document.createElement('div')
   el.dataset.index=current;body.append(el);paint(el)
  }
- function layout(){
+ function layout(at50){
   box.dataset.tone=prefs.tone
   body.style.fontFamily=prefs.font
   body.style.fontSize=prefs.size+'px';body.style.lineHeight=prefs.line
@@ -623,7 +792,13 @@ export async function reader(file,remember){
     el.dataset.index=i;body.append(el);observer.observe(el)
    }
   }
-  jump(current,fraction)
+  if(windowed){
+   const style=getComputedStyle(body)
+   const columns=Math.max(3,(body.clientWidth-2*parseFloat(style.paddingLeft))/(prefs.size*.87+prefs.spacing))
+   scale50=Math.min(19000000/text.length,prefs.size*prefs.line/columns*1.15)
+   seek50(fraction,at50)
+   progress()
+  }else jump(current,fraction)
  }
  let tab44=0
  function tab(n){
@@ -667,7 +842,7 @@ export async function reader(file,remember){
   else prefs[name]=value
   look44()
   if(!comic&&['font','line','margin','spacing','size','reset'].includes(name)){
-   layout();restoreAnchor(a)
+   layout(a);if(!windowed)restoreAnchor(a)
   }else if(comic&&oldMode!==prefs.mode){
    layout()
   }else if(comic&&(name==='width'||name==='reset')){
@@ -717,7 +892,7 @@ export async function reader(file,remember){
  $('#config40').onclick=()=>settings.hidden?open44(0):hide44()
  let searchAt=0,previous=''
  if(!comic){
-  renderText43()
+  if(!windowed)renderText43()
   if(!txt&&pages.length>1){
    const label=document.createElement('label'),toc=document.createElement('select')
    label.textContent='목차'
@@ -725,11 +900,12 @@ export async function reader(file,remember){
    let start=0
    pages.forEach((chapter,index)=>{
     offsets.push(start)
-    toc.add(new Option(chapter.replaceAll('\uFFFC','').trim().split('\n')[0].slice(0,40)||('삽화 '+(index+1)),index))
+    toc.add(new Option(chapter.slice(0,256).replaceAll('\uFFFC','').trim().split('\n')[0].slice(0,40)||('삽화 '+(index+1)),index))
     start+=chapter.length+2
    })
    toc.onchange=()=>{
     const range=document.createRange()
+    show50(offsets[toc.selectedIndex])
     range.setStart(...locate43(offsets[toc.selectedIndex]));range.collapse(true)
     stage.scrollTop+=range.getBoundingClientRect().top-stage.getBoundingClientRect().top-18
     settings.hidden=true
@@ -746,6 +922,7 @@ export async function reader(file,remember){
    $('form button').textContent='다음'
    previous=word;searchAt=pos+word.length
    const range=document.createRange()
+   show50(pos,searchAt)
    range.setStart(...locate43(pos));range.setEnd(...locate43(searchAt))
    const selection=getSelection();selection.removeAllRanges();selection.addRange(range)
    stage.scrollTop+=range.getBoundingClientRect().top-stage.getBoundingClientRect().top-stage.clientHeight*.4
@@ -789,6 +966,7 @@ export async function reader(file,remember){
   save();clearTimeout(timer);clear();box.close();box.remove()
   document.removeEventListener('visibilitychange',save);window.removeEventListener('pagehide',save)
   window.dispatchEvent(new Event('resume40'))
+  onExit48?.()
  }
  $('#leave40').onclick=()=>{settings.hidden=true;close()}
  box.oncancel=e=>{e.preventDefault();close()}
@@ -799,17 +977,12 @@ export async function reader(file,remember){
    e.preventDefault();step((['ArrowLeft','PageUp'].includes(e.key)?-1:1)*(comic&&prefs.mode==='reverse'&&e.key.startsWith('Arrow')?-1:1))
   }
  }
- stage.onscroll=progress
+ stage.onscroll=()=>{scroll50();progress()}
  document.addEventListener('visibilitychange',save);window.addEventListener('pagehide',save)
- document.body.append(box);box.showModal();look44();layout();restoreAnchor(anchor);stage.focus({preventScroll:true})
+ document.body.append(box);box.showModal();look44();layout(anchor);if(!windowed)restoreAnchor(anchor);stage.focus({preventScroll:true})
  if(remember){
-  localStorage.removeItem('lastBook40')
-  const label={name:file.name,status:status()}
-  lastBook('put',file).then(()=>{
-   stored=true
-   if(box.open)save()
-   else if(!document.querySelector('#book40'))localStorage.setItem('lastBook40',JSON.stringify({...label,status:status()}))
-   refresh()
-  }).catch(()=>{})
+  save()
+  if(resumeKey51===key)touch51(key,file.name,status())
+  else add51(file).catch(()=>{if(box.open)alert('이어 읽기 사본을 보관하지 못했습니다. 저장 공간을 확인하세요.')})
  }
 }

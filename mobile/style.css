@@ -904,3 +904,26 @@ dialog.library42[open]{width:min(950px,96vw);max-width:96vw;height:min(88dvh,855
  #book40 section{top:3px;bottom:3px;max-height:none}
  #book40 #confirm44{position:fixed;inset:10% 6%;border-radius:18px;box-shadow:0 0 0 100vmax #0005}
 }
+
+.shelf40 :is([data-book=shelf],.docs48){grid-column:auto;display:flex;align-items:center;justify-content:space-between;padding:11px 13px;color:var(--primary);font-size:15px;gap:3px;min-height:48px}
+.shelf40 .docs48::after{content:'›';font-size:21px}
+@media(max-width:420px){.shelf40 :is([data-book=shelf],.docs48){font-size:13px;padding:9px 8px}}
+
+.pref select[name=hwp49]{max-width:56%;font-size:14px;padding:8px;border:1px solid var(--stroke);border-radius:10px;background:var(--panel);color:var(--fg)}
+#pages button[hidden]{display:none!important}
+@media print{.hangul49 .hpage49:not([aria-current]){display:none!important}.hangul49 .hpage49{margin:0!important}}
+
+.shelf40 .resume51{grid-column:1/-1;border:1px solid var(--stroke);border-radius:16px;background:var(--panel);overflow:hidden;min-width:0}
+.resume51 .head51,.items51>div{display:flex;align-items:center;gap:6px;padding:4px 12px}
+.head51 b{flex:1;font-size:15px}
+.head51 em{color:var(--primary);font-style:normal;font-size:13px}
+.shelf40 .resume51 button{background:transparent;border:none;padding:8px 6px;font-size:13px;min-height:42px;color:var(--primary);border-radius:10px}
+.shelf40 .resume51 button:hover{background:var(--tint)}
+.items51>div{border-top:1px solid var(--stroke);padding-block:2px}
+.shelf40 .items51 button[data-book=last]{display:flex;align-items:center;flex:1;text-align:left;min-width:0;gap:10px}
+.items51 i{font-style:normal;font-size:11px;width:40px;padding:10px 0;background:var(--tint);border-radius:9px;text-align:center;flex:none}
+.items51 span{min-width:0;flex:1;display:block}
+.items51 b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.shelf40 .items51 .remove51{color:var(--muted);flex:none}
+.shelf40 .items51 .remove51:hover{color:#c63a45}
+.brand .ver51{font-size:11px;letter-spacing:0;color:var(--primary);padding:3px 5px;background:var(--tint);border-radius:6px}

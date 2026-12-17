@@ -152,9 +152,10 @@ export function workshop(mode='merge',file){
  }
  function draw(){
  $('.modes').innerHTML=tabBar(mode)
+ const filter46=window.AndroidSave?(mode==='photos'?'image/jpeg,image/png,image/webp':mode==='compress'?'application/pdf,image/jpeg,image/png,image/webp,application/x-hwp,application/haansofthwp,application/hwp+zip,application/vnd.hancom.hwpx,application/zip,application/octet-stream':'application/pdf'):null
  const comp=mode==='compress',split=mode==='split';box.classList.toggle('compact27',comp);$('.dialog-title h2').textContent=comp?'용량 줄이기':'문서 도구'
  $('.setup').innerHTML=`<p>${({merge:'위에서 아래 순서로 합칩니다. 화살표로 순서를 바꿀 수 있습니다.',delete:'입력한 쪽을 제외하고 나머지를 새 PDF로 저장합니다.',split:'원하는 쪽만 모으거나 한 쪽씩 따로 저장할 수 있습니다.',photos:'사진 한 장을 한 쪽으로 만듭니다. 화살표로 순서를 바꾸세요.',images:'한 쪽은 이미지로, 여러 쪽은 ZIP으로 저장합니다.',word:'편집 가능한 글자만 DOCX로 추출합니다. 그림과 표 배치, 스캔본 문자 인식은 지원하지 않습니다.',organize:'화살표로 순서를 바꾸고 회전하거나 제외하세요. 휴지통을 다시 누르면 복원됩니다.',compress:'PDF · JPG · PNG · WebP · 한글(HWP/HWPX) 지원. 한글은 삽입 그림을 자동으로 찾습니다.'})[mode]}</p>
- <input hidden type="file" multiple id="toolFile" accept="${mode==='photos'?'.jpg,.jpeg,.png,.webp':comp?'.jpg,.jpeg,.png,.webp,.hwp,.hwpx,.pdf':'.pdf,application/pdf'}">
+ <input hidden type="file" ${many()?'multiple':''} id="toolFile"  accept="${filter46??(mode==='photos'?'.jpg,.jpeg,.png,.webp':comp?'.jpg,.jpeg,.png,.webp,.hwp,.hwpx,.pdf':'.pdf,application/pdf')}">
  <div id="inputs"></div><button class="picktool" id="add" data-do="add"></button>
  ${mode==='organize'?'<div id="arrangeGrid"></div>':''}
  ${mode==='photos'?'<label>용지 크기<select id="option"><option value="auto">A4 · 가로와 세로 자동</option><option value="portrait">A4 · 세로 고정</option><option value="fit">사진 비율 · 여백 없음</option></select></label>':''}
@@ -212,7 +213,7 @@ export function workshop(mode='merge',file){
   reset();return
  }
  if(a==='close')close()
- if(a==='add'){$('#toolFile').value='';$('#toolFile').click()}
+ if(a==='add'){$('#toolFile').value='';window.AndroidSave?.picker46?.(2);$('#toolFile').click()}
  if(['remove','up','down'].includes(a)){
  const i=+btn.closest('.workitem').dataset.i
  if(a==='remove')files.splice(i,1)

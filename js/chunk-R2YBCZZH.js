@@ -800,7 +800,8 @@ function F() {
     (f("#pages").hidden = (e.pages || 1) < 2),
     (f("#pg").value = o.page + 1),
     (f("#total").textContent = "/ " + (e.pages || 1)),
-    (f("[data-action=prev]").disabled = !o.page),
+    (f("[data-action=prev]").hidden = f("[data-action=next]").hidden = !!(e.svg49&&o.stream),
+    f("[data-action=prev]").disabled = !o.page),
     (f("[data-action=next]").disabled = o.page >= (e.pages || 1) - 1));
 }
 function ink25(canvas,mode){
@@ -969,7 +970,7 @@ async function y(e = 0, a = !1) {
           requestAnimationFrame(() => x.scrollIntoView({ block: "center" })));
       }
     }
-  } else if(streamMode(t)){ha("");await streamPDF(t,l,d,e)}else await r.show(d,e);
+  } else if(r.svg49&&r.pages>1&&ro("hwp49","scroll")!=="page"){ha("");await streamHangul49(t,l,d,e)} else if(streamMode(t)){ha("");await streamPDF(t,l,d,e)}else await r.show(d,e);
   o === t &&
     (_e(),
     F(),
@@ -1178,7 +1179,7 @@ async function Ma() {
     a = e.mod,
     t = await L(
       "\uBB38\uC11C \uBA54\uB274",
-      `<div class="meta-info">${Je(Ze(e.item.name))}<div><b>${n(e.item.name)}</b><small>${ta(e.item.size)} \xB7 ${n(a.info || D(e.item.name).toUpperCase())}</small></div></div><div class="option-list">${/\.(pdf|hwp|hwpx|png|jpg|jpeg|webp)$/i.test(e.item.name)?C("workshop","Files","문서 도구 열기"):""}
+      `<div class="meta-info">${Je(Ze(e.item.name))}<div><b>${n(e.item.name)}</b><small>${ta(e.item.size)} \xB7 ${n(a.info || D(e.item.name).toUpperCase())}</small></div></div><div class="option-list">${/\.(pdf|hwp|hwpx|png|jpg|jpeg|webp)$/i.test(e.item.name)?a.svg49?C("view49","BookOpen",ro("hwp49","scroll")==="page"?"세로 연속 보기로 전환":"한 쪽씩 보기로 전환"):C("workshop","Files",a.pdfDoc?"PDF 문서 도구":"이미지 용량 줄이기"):""}
  ${a.text ? C("copy", "Copy", a.pages > 1 ? "\uD604\uC7AC \uCABD \uD14D\uC2A4\uD2B8 \uBCF5\uC0AC" : "\uD14D\uC2A4\uD2B8 \uBCF5\uC0AC") : ""}${a.text ? C("plain", "FileDown", "\uD14D\uC2A4\uD2B8 \uD30C\uC77C\uB85C \uB0B4\uBCF4\uB0B4\uAE30") : ""}
  ${e.item.fresh ? "" : C("source", "Download", "\uC6D0\uBCF8 \uB2E4\uC6B4\uB85C\uB4DC")}${a.fluid ? "" : C("print", "Printer", "\uD604\uC7AC \uD654\uBA74 \uC778\uC1C4")}
  ${document.fullscreenEnabled ? C("full", document.fullscreenElement ? "Minimize" : "Maximize", document.fullscreenElement ? "\uC804\uCCB4 \uD654\uBA74 \uD574\uC81C" : "\uC804\uCCB4 \uD654\uBA74") : ""}</div>`,
@@ -1189,8 +1190,17 @@ async function Ma() {
           d && l(d);
         }),
     );
+  if(t==="view49"){
+   const mode=ro('hwp49','scroll')==='page'?'scroll':'page'
+   oo('hwp49',mode)
+   if(e.reading)await da(false)
+   else await y(e.page,true)
+   if(!e.stream)f('#stage').scrollTop=0
+   k(mode==='page'?'한 쪽씩 보기':'세로 연속 보기')
+   return
+  }
   if (
-    (t==="workshop"&&(await import("./work.js")).workshop(a.pdfDoc?"split":"compress",e.desk?.current()||e.item.file),t === "copy" && (await fa(await a.text(e.page))),
+    (t==="workshop" &&(await import("./work.js")).workshop(a.pdfDoc?"split":"compress",e.desk?.current()||e.item.file),t === "copy" && (await fa(await a.text(e.page))),
     t === "source" && V(e.item.file, e.item.name),
     t === "print" && window.print(),
     t === "full" &&
@@ -1628,3 +1638,89 @@ async function streamPDF(v,root,paper,index){
  for(const el of entries)observer.observe(el)
 }
 
+
+async function streamHangul49(v,root,paper,index){
+ const mod=v.mod, entries=[],near=new Set(),frag=document.createDocumentFragment()
+ let width=0,frame=0,stopped=false,working=false
+ for(let i=0;i<mod.pages;i++){
+  const info=mod.pageInfo49(i),w=+info.width||794,h=+info.height||1123
+  width=Math.max(width,w)
+  const el=document.createElement('section')
+  el.className='pdf-panel hpage49'
+  el.dataset.page=i
+  el.style.width=w+'px';el.style.height=h+'px'
+  el.style.marginInline='auto'
+  el.setAttribute('aria-label',(i+1)+'쪽')
+  frag.append(el);entries.push(el)
+ }
+ mod.width=width;mod.height=parseFloat(entries[index].style.height)
+ paper.style.width=width+'px';paper.classList.add('continuous','hangul49');paper.append(frag)
+ function release(el){
+  if(el.url49)URL.revokeObjectURL(el.url49)
+  el.url49=null;el.replaceChildren()
+ }
+ async function render(el){
+  const i=Number(el.dataset.page)
+  try{
+   const img=new Image()
+   img.className='hwp';img.alt=(i+1)+'쪽';img.draggable=false
+   el.url49=URL.createObjectURL(new Blob([mod.svg49(i)],{type:'image/svg+xml'}))
+   img.src=el.url49;el.replaceChildren(img)
+   await img.decode()
+  }catch{
+   if(stopped||!near.has(el))return
+   release(el)
+   const retry=z('button','',el)
+   retry.textContent=(i+1)+'쪽 다시 불러오기'
+   retry.onclick=()=>{release(el);pump()}
+  }
+ }
+ async function pump(){
+  if(stopped||working)return
+  const el=[...near].find(page=>!page.firstChild)
+  if(!el)return
+  working=true
+  await render(el)
+  working=false
+  if(!stopped)requestAnimationFrame(pump)
+ }
+ const observer=new IntersectionObserver(rows=>{
+  for(const row of rows){
+   if(row.isIntersecting)near.add(row.target)
+   else {near.delete(row.target);release(row.target)}
+  }
+  pump()
+ },{root,rootMargin:'360px 0px'})
+ function mark(i){
+  if(v.page!==i){v.page=i;F()}
+  entries[i].setAttribute('aria-current','page')
+ }
+ function update(){
+  frame=0
+  if(stopped||!paper.isConnected)return
+  let lo=0,hi=entries.length-1
+  const mid=root.getBoundingClientRect().top+root.clientHeight*.42
+  while(lo<hi){const k=(lo+hi)>>1;if(entries[k].getBoundingClientRect().bottom<mid)lo=k+1;else hi=k}
+  if(root.scrollTop<=1)lo=0
+  else if(root.scrollTop+root.clientHeight>=root.scrollHeight-2)lo=entries.length-1
+  if(v.page!==lo){entries[v.page]?.removeAttribute('aria-current');mark(lo)}
+ }
+ function onScroll(){if(!frame)frame=requestAnimationFrame(update)}
+ function jump(i){
+  if(!entries[i]||stopped)return
+  entries[v.page]?.removeAttribute('aria-current')
+  mark(i)
+  root.scrollTop+=entries[i].getBoundingClientRect().top-root.getBoundingClientRect().top-6
+ }
+ v.stream={jump,close(){
+  stopped=true;observer.disconnect();cancelAnimationFrame(frame)
+  root.removeEventListener('scroll',onScroll)
+  for(const el of near)release(el)
+  near.clear()
+ }}
+ _e();jump(index)
+ near.add(entries[index]);await render(entries[index])
+ if(stopped)return
+ root.addEventListener('scroll',onScroll,{passive:true})
+ entries.forEach(el=>observer.observe(el))
+}

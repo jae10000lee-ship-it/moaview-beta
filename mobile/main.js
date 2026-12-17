@@ -76,6 +76,7 @@ function ne(e) {
  <div class="file-buttons">${d("star", "Star", l.has(t) ? "\uC990\uACA8\uCC3E\uAE30 \uD574\uC81C" : "\uC990\uACA8\uCC3E\uAE30 \uCD94\uAC00", l.has(t) ? "gold" : "")}${s == 1 ? d("forget", "X", "\uCD5C\uADFC \uAE30\uB85D \uC9C0\uC6B0\uAE30") : ""}</div></article>`;
 }
 function $() {
+  showResume()
   let e = i("#records");
   if (!e) return;
   let t = !s && r.size,
@@ -115,7 +116,7 @@ function f() {
   queueMicrotask(showResume);
   ((document.title = "\uBAA8\uC544\uBDF0 \xB7 \uBB38\uC11C \uBDF0\uC5B4"),
     (te.innerHTML = `<header class="home-header"><div class="wrap topbar">
- <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0</button>
+ <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.1</small></button>
  <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
  <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
  <main class="wrap home">${
@@ -132,7 +133,7 @@ function f() {
  <div class="formats" aria-label="\uD615\uC2DD\uBCC4 \uD30C\uC77C \uC5F4\uAE30">${w.map(([e, t], a) => `<button data-action="type${a}" title="${e} \uD30C\uC77C \uC5F4\uAE30 \xB7 ${t.toUpperCase()}">${C(a)}<strong>${e}</strong></button>`).join("")}</div><div class="shelf40">
  <button data-book="comic">${g('Image',24)}<span>만화책<small>ZIP · CBZ</small></span></button>
  <button data-book="text">${g('BookOpen',24)}<span>전자책<small>TXT · EPUB</small></span></button>
- <button data-book="shelf">나의 책장  ·  즐겨찾기</button><button hidden data-book="last"></button></div>`
+ <button data-book="shelf">나의 책장</button><button data-action="go2" class="docs48">문서 즐겨찾기</button><div class="resume51" hidden></div></div>`
  }
  ${!s?'<div class="quicktools">'+[['merge','Files','PDF 병합'],['delete','Trash2','쪽 삭제'],['split','FileDown','쪽 분리'],['compress','Minimize','용량 줄이기'],['photos','Image','사진 → PDF'],['images','Scan','PDF → 사진'],['word','FileText','PDF → 워드'],['organize','Grid2x2','쪽 관리']].map(([id,ic,t])=>'<button data-work="'+id+'">'+g(ic,19)+t+'</button>').join('')+'</div>':''}
  <section id="records"></section>
@@ -199,7 +200,7 @@ async function ae(e) {
             "\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4.",
           ));
       }
-      F() || $();
+      showResume(); F() || $();
     } catch {
       x(
         "\uBE0C\uB77C\uC6B0\uC800\uC758 \uD30C\uC77C \uBCF4\uAD00 \uAD8C\uD55C\uACFC \uC5EC\uC720 \uACF5\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
@@ -210,8 +211,11 @@ async function le() {
   let e = await J(
     "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0",
     `<div class="pref"><span>\uB2E4\uD06C \uBAA8\uB4DC</span><input name="dark" aria-label="\uB2E4\uD06C \uBAA8\uB4DC" type="checkbox" ${c === "dark" ? "checked" : ""}></div>
+ <label class="pref"><span>한글 문서 보기</span><select name="hwp49" aria-label="한글 문서 보기"><option value="scroll">세로 연속 보기</option><option value="page" ${D('hwp49','scroll')==='page'?'selected':''}>한 쪽씩 보기</option></select></label>
  <div class="pref"><span>화면 계속 켜기</span><input name="awake" aria-label="화면 계속 켜기" type="checkbox" ${D('awake',false)?'checked':''}></div>
- <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘한 번 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰 4.5’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰 4.5가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 4.5 앱 정보 열기</button></div>
+ <div class="pref"><span>삼성 내 파일로 형식별 열기</span><input type="checkbox" name="filter47" aria-label="삼성 내 파일로 형식별 열기" ${D('filter47',true)?'checked':''}></div>
+ <p class="subtext">형식 버튼은 삼성 내 파일에서 해당 문서만 모아 봅니다. 선택 후 완료를 누르세요. 파일이 안 보이거나 한 번 눌러 열려면 홈의 ‘한 번 열기’를 이용하세요.</p>
+ <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘한 번 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰 5.1’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰 5.1가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 5.1 앱 정보 열기</button></div>
  <div class="pref"><span>\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D</span><input name="remember" aria-label="\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D" type="checkbox" ${b ? "checked" : ""}></div>
  <p class="subtext">\uCD5C\uADFC \uD30C\uC77C\uC740 \uD604\uC7AC \uCC3D\uC5D0\uB9CC \uCD5C\uB300 20\uAC1C\uAE4C\uC9C0 \uB0A8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC744 \uB044\uBA74 \uBAA9\uB85D\uC774 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4. \uC990\uACA8\uCC3E\uAE30\uB294 \uBCC4\uB3C4\uB85C \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC0AC\uBCF8\uC744 \uBCF4\uAD00\uD569\uB2C8\uB2E4.</p>
  <details open><summary>\uD30C\uC77C\uBCC4 \uD3B8\uC9D1 \uAE30\uB2A5</summary><ul class="features">
@@ -223,7 +227,7 @@ async function le() {
     "\uC801\uC6A9",
     (t) => {
       i("#appDetails20",t).onclick=ev=>{
-       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰 4.5"
+       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰 5.1"
       }
       i("#licenses", t).onclick = async () =>
         U(
@@ -237,26 +241,33 @@ async function le() {
     (b = !!e.remember),
     b || (r.clear(),import('./js/books.js').then(m=>m.forgetLast())),
     k("theme", c),
-    k("awake",!!e.awake),refreshAwake(),k("recent", b),
+    k("filter47",!!e.filter47),k("hwp49",e.hwp49),k("awake",!!e.awake),refreshAwake(),k("recent", b),
     I(),
     f());
 }
 function showResume(){
  const shelf=document.querySelector('[data-book=shelf]')
- if(shelf)shelf.textContent='나의 책장  ·  즐겨찾기  ·  '+Object.keys(JSON.parse(localStorage.getItem('stars41')||'{}')).length
- const last=document.querySelector('[data-book=last]')
- if(!last)return
- const data=b&&JSON.parse(localStorage.getItem('lastBook40')||'null')
- last.hidden=!data
- if(data)last.textContent='이어 읽기   ·   '+data.status+'   '+data.name
+ if(shelf)shelf.textContent='나의 책장 · '+Object.keys(JSON.parse(localStorage.getItem('stars41')||'{}')).length+'권'
+ const docs=document.querySelector('.docs48')
+ if(docs)docs.textContent='문서 즐겨찾기 · '+l.size+'개'
+ const root=document.querySelector('.resume51')
+ if(!root)return
+ root.hidden=!b
+ if(b)import('./js/books.js').then(m=>m.resumeList51(root,x))
+
 }
 window.addEventListener('resume40',showResume)
-async function openBook(file){
- try{await (await import('./js/books.js')).reader(file,b)}
+function finish48(){
+ if(window.AndroidSave?.finishExternal48){AndroidSave.finishExternal48();return}
+ if(window.chrome?.webview){window.chrome.webview.postMessage('finish()');return}
+ f()
+}
+async function openBook(file,external=false){
+ try{await (await import('./js/books.js')).reader(file,b,external?finish48:null)}
  catch(error){await q('책 열기',/[가-힣]/.test(error.message)?error.message:'파일을 읽지 못했습니다. 형식과 압축 상태를 확인하세요.')}
 }
 let selected35=-1
-function accept35(file,kind){
+function accept35(file,kind,external=false){
  if(!file)return
  if(kind===-2||kind===-3){
   const valid=kind===-2?/\.(zip|cbz)$/i:/\.(txt|epub)$/i
@@ -268,7 +279,20 @@ function accept35(file,kind){
   x(title+' 파일만 선택하세요. ('+extensions.toUpperCase().split(' ').join(', ')+')')
   return
  }
- V(file)
+ return V(file,external)
+}
+function choose47(kind){
+ document.querySelector('input[data-picker47]')?.remove()
+ const input=z.cloneNode(false)
+ input.dataset.picker47=''
+ input.removeAttribute('id')
+ input.multiple=false
+ input.onchange=()=>accept35(input.files[0],kind)
+ input.oncancel=()=>input.remove()
+ input.addEventListener('change',()=>input.remove(),{once:true})
+ document.body.append(input)
+ window.AndroidSave?.picker46?.(kind!==-1&&D('filter47',true)?1:0)
+ input.click()
 }
 async function A(e=-1){
  selected35=e
@@ -277,7 +301,7 @@ async function A(e=-1){
  if(e<0)suffix.push('.moa','.cbz','.zip','.epub')
  z.value=''
  if(window.AndroidSave){
-  z.accept=e<0?'*/*':e===1?'application/pdf':Object.entries(formats).filter(([,ext])=>extensions.includes(ext)).map(([type])=>type).concat(e===0?['application/octet-stream','application/binary','application/unknown','application/zip']:[]).join(',')
+  z.accept=e<0?'*/*':e===1?'application/pdf':Object.entries(formats).filter(([,ext])=>extensions.includes(ext)).map(([type])=>type).join(',')
  }else{
   z.accept=suffix.join(',')
   if(e>=0&&typeof window.showOpenFilePicker==='function'){
@@ -291,9 +315,9 @@ async function A(e=-1){
    }
   }
  }
- z.click()
+ choose47(e)
 }
-async function G(e) {
+async function G(e,external=false) {
   if (!(E || !e) && !(F() && !(await Y(!1, !1, !0)))) {
     E = !0;
     try {
@@ -321,6 +345,7 @@ async function G(e) {
         (await Z(
           opened.protected34?opened:e,
           () => {
+            if(external){finish48();return}
             (f(), window.scrollTo(0, 0));
           },
           () => ae(e),
@@ -343,9 +368,9 @@ async function G(e) {
     }
   }
 }
-function V(e) {
+function V(e,external=false) {
   if (!e) return;
-  if(/\.(zip|cbz|epub)$/i.test(e.name))return openBook(e)
+  if(/\.(zip|cbz|epub)$/i.test(e.name))return openBook(e,external)
   if (L(e.name) < 0 && !/\.moa$/i.test(e.name)) {
     q(
       "\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uD615\uC2DD\uC785\uB2C8\uB2E4.",
@@ -354,20 +379,20 @@ function V(e) {
     return;
   }
   let t = JSON.stringify([e.name, e.lastModified, e.size]);
-  G({ file: e, id: t, name: e.name, size: e.size });
+  return G({ file: e, id: t, name: e.name, size: e.size },external);
 }
-z.onchange = () => accept35(z.files[0],selected35);
+
 te.addEventListener("click", async (e) => {
   if (F() || E) return;
   const action=e.target.closest('[data-book]')?.dataset.book
   if(action){
    if(action==='shelf')return (await import('./js/books.js')).shelf(b)
-   if(action==='last')return openBook()
+   if(action==='last')return
    const comic=action==='comic'
    selected35=comic?-2:-3
    z.value=''
    z.accept=window.AndroidSave?(comic?'application/zip,application/x-zip-compressed,application/vnd.comicbook+zip,application/x-cbz,application/octet-stream':'text/plain,application/epub+zip'):(comic?'.zip,.cbz':'.txt,.epub')
-   z.click()
+   choose47(selected35)
    return
   }
   const mode=e.target.closest('[data-work]')?.dataset.work
@@ -440,11 +465,17 @@ window.addEventListener("keydown", (e) => {
     (e.preventDefault(), A());
 });
 f();
-O("getAll")
-  .then((e) => {
-    (e.forEach((t) => l.set(t.id, t)), $());
-  })
-  .catch(() => {});
+async function reload48(){
+ try{
+  const all=await O('getAll')
+  l.clear()
+  all.forEach(item=>l.set(item.id,item))
+  $()
+ }catch{}
+}
+reload48()
+window.addEventListener('focus',reload48)
+window.addEventListener('storage',e=>{if(e.key==='stars41'||e.key==='resume51')showResume()})
 "launchQueue" in window &&
   window.launchQueue.setConsumer(async (e) => {
     e.files.length && V(await e.files[0].getFile());
@@ -569,7 +600,7 @@ window.receiveFile = async (token,fromPicker=false) => {
      const head=await blob.slice(0,512).text()
      if(head.includes('application/hwp+zip'))name=name.slice(0,-4)+'.hwpx'
     }
-    return await accept35(new File([blob], name, { type: mime }),category);
+    return await accept35(new File([blob], name, { type: mime }),category,!fromPicker);
   } catch (err) {
     x("문서를 읽지 못했습니다. 파일 열기에서 다시 선택해 주세요.");
   }
