@@ -10,7 +10,7 @@ for(const c of [Map,WeakMap]){
 }
 })();
 import {
-  F as Z,
+  current52,action52,resize52, F as Z,
   a as i,
   b as K,
   c as y,
@@ -116,7 +116,7 @@ function f() {
   queueMicrotask(showResume);
   ((document.title = "\uBAA8\uC544\uBDF0 \xB7 \uBB38\uC11C \uBDF0\uC5B4"),
     (te.innerHTML = `<header class="home-header"><div class="wrap topbar">
- <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.1</small></button>
+ <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.2</small></button>
  <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
  <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
  <main class="wrap home">${
@@ -215,7 +215,7 @@ async function le() {
  <div class="pref"><span>화면 계속 켜기</span><input name="awake" aria-label="화면 계속 켜기" type="checkbox" ${D('awake',false)?'checked':''}></div>
  <div class="pref"><span>삼성 내 파일로 형식별 열기</span><input type="checkbox" name="filter47" aria-label="삼성 내 파일로 형식별 열기" ${D('filter47',true)?'checked':''}></div>
  <p class="subtext">형식 버튼은 삼성 내 파일에서 해당 문서만 모아 봅니다. 선택 후 완료를 누르세요. 파일이 안 보이거나 한 번 눌러 열려면 홈의 ‘한 번 열기’를 이용하세요.</p>
- <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘한 번 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰 5.1’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰 5.1가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 5.1 앱 정보 열기</button></div>
+ <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘한 번 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰 5.2’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰 5.2가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 5.2 앱 정보 열기</button></div>
  <div class="pref"><span>\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D</span><input name="remember" aria-label="\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D" type="checkbox" ${b ? "checked" : ""}></div>
  <p class="subtext">\uCD5C\uADFC \uD30C\uC77C\uC740 \uD604\uC7AC \uCC3D\uC5D0\uB9CC \uCD5C\uB300 20\uAC1C\uAE4C\uC9C0 \uB0A8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC744 \uB044\uBA74 \uBAA9\uB85D\uC774 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4. \uC990\uACA8\uCC3E\uAE30\uB294 \uBCC4\uB3C4\uB85C \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC0AC\uBCF8\uC744 \uBCF4\uAD00\uD569\uB2C8\uB2E4.</p>
  <details open><summary>\uD30C\uC77C\uBCC4 \uD3B8\uC9D1 \uAE30\uB2A5</summary><ul class="features">
@@ -227,7 +227,7 @@ async function le() {
     "\uC801\uC6A9",
     (t) => {
       i("#appDetails20",t).onclick=ev=>{
-       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰 5.1"
+       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰 5.2"
       }
       i("#licenses", t).onclick = async () =>
         U(
@@ -296,6 +296,7 @@ function choose47(kind){
 }
 async function A(e=-1){
  selected35=e
+ if(e===5){const rows=await select52();if(rows)start52(rows);return}
  const extensions=(e<0?w:[w[e]]).flatMap(t=>t[1].split(' '))
  const suffix=extensions.map(a=>'.'+a)
  if(e<0)suffix.push('.moa','.cbz','.zip','.epub')
@@ -317,7 +318,8 @@ async function A(e=-1){
  }
  choose47(e)
 }
-async function G(e,external=false) {
+async function G(e,external=false,session=null) {
+  if(e?.file&&L(e.name)===5&&!session)session={rows:[e]}
   if (!(E || !e) && !(F() && !(await Y(!1, !1, !0)))) {
     E = !0;
     try {
@@ -345,12 +347,14 @@ async function G(e,external=false) {
         (await Z(
           opened.protected34?opened:e,
           () => {
+            if(session?.switching)return
             if(external){finish48();return}
             (f(), window.scrollTo(0, 0));
           },
           () => ae(e),
           () => l.has(e.id),
         )) &&
+          (!session||(mount52(session,e,external),true)) &&
           b &&
           !e.fresh &&
           (r.delete(e.id),
@@ -456,7 +460,7 @@ window.addEventListener("drop", (e) => {
   (e.preventDefault(),
     (P = 0),
     (i("#drop").hidden = !0),
-    i("dialog").open || V(e.dataTransfer.files[0]));
+    i("dialog").open || (L(e.dataTransfer.files[0]?.name||"")===5?start52(photos52(e.dataTransfer.files)):V(e.dataTransfer.files[0])));
 });
 window.addEventListener("keydown", (e) => {
   (e.ctrlKey || e.metaKey) &&
@@ -600,7 +604,9 @@ window.receiveFile = async (token,fromPicker=false) => {
      const head=await blob.slice(0,512).text()
      if(head.includes('application/hwp+zip'))name=name.slice(0,-4)+'.hwpx'
     }
-    return await accept35(new File([blob], name, { type: mime }),category,!fromPicker);
+    const picked52=new File([blob], name, { type: mime })
+    if(L(name)===5&&window.AndroidSave?.bindImage52)access52.set(picked52,{ref:AndroidSave.bindImage52(-1)})
+    return await accept35(picked52,category,!fromPicker);
   } catch (err) {
     x("문서를 읽지 못했습니다. 파일 열기에서 다시 선택해 주세요.");
   }
@@ -709,3 +715,206 @@ document.addEventListener('click',e=>{
 })()
 
 showResume()
+
+// Photo sessions keep capabilities in memory, separate from history and favourites.
+const access52=new WeakMap()
+function photo52(file){
+ return {file,id:JSON.stringify([file.name,file.lastModified,file.size]),name:file.name,size:file.size}
+}
+function photos52(files,handles=[],folder=null,native=false){
+ const rows=[]
+ Array.from(files).forEach((file,k)=>{
+  if(!file?.size||L(file.name)!==5)return
+  const ref=native?window.AndroidSave?.bindImage52?.(k):null
+  if(ref||handles[k])access52.set(file,{ref,handle:handles[k],folder})
+  rows.push(photo52(file))
+ })
+ return rows
+}
+function start52(rows){
+ if(!rows.length)return x('지원되는 이미지 파일을 선택하세요.')
+ return G(rows[0],false,{rows})
+}
+async function select52(folder=false){
+ try{
+  if(folder){
+   const dir=await window.showDirectoryPicker({id:'moaPhotos'})
+   const hs=[]
+   for await(const h of dir.values())if(h.kind==='file'&&L(h.name)===5)hs.push(h)
+   hs.sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))
+   const files=[]
+   for(const h of hs)files.push(await h.getFile().catch(()=>null))
+   return photos52(files,hs,dir)
+  }
+  if(window.showOpenFilePicker&&!window.AndroidSave){
+   const hs=await window.showOpenFilePicker({id:'moaPhotos',multiple:true,excludeAcceptAllOption:true,types:[{description:'이미지',accept:{'image/*':w[5][1].split(' ').map(a=>'.'+a)}}]})
+   return photos52(await Promise.all(hs.map(h=>h.getFile())),hs)
+  }
+ }catch(err){
+  if(err.name==='AbortError')return
+  if(folder){x('폴더를 열 수 없습니다. 사진 추가를 이용하세요.');return}
+ }
+ const el=document.createElement('input')
+ el.type='file';el.hidden=true;el.multiple=true
+ el.accept=window.AndroidSave?'image/*':w[5][1].split(' ').map(a=>'.'+a).join(',')
+ document.body.append(el)
+ return new Promise(resolve=>{
+  el.onchange=()=>{resolve(photos52(el.files,[],null,true));el.remove()}
+  el.oncancel=()=>{el.remove();resolve()}
+  window.AndroidSave?.picker46?.(2)
+  el.click()
+ })
+}
+async function erase52(item){
+ const {handle,folder,ref}=access52.get(item.file)||{}
+ if(ref)return window.AndroidSave.removeImage52(ref,item.name,item.size)
+ if(!handle)return false
+ const owner=folder||handle
+ if(owner.requestPermission&&await owner.requestPermission({mode:'readwrite'})!=='granted')return false
+ const current=await handle.getFile()
+ if(current.name!==item.name||current.size!==item.size||current.lastModified!==item.file.lastModified)return false
+ if(folder){
+  if(!await handle.isSameEntry(await folder.getFileHandle(item.name)))return false
+  await folder.removeEntry(item.name)
+ }else await handle.remove()
+ return true
+}
+function mount52(session,item,external){
+ const view=current52(),signal=view.controller.signal
+ const root=i('#viewer'),stage=i('#stage')
+ const bar=document.createElement('div')
+ bar.className='gallery52'
+ root.classList.add('photo52')
+ root.append(bar)
+ const icons={prev:'ChevronLeft',next:'ChevronRight',add:'Plus',folder:'FolderOpen',star:'Star',edit:'SquarePen',share:'Share2',trash:'Trash2'}
+ const btn=(id,name)=>'<button type="button" data-pic="'+id+'" title="'+name+'" aria-label="'+name+'">'+g(icons[id],20)+'<span>'+name+'</span></button>'
+ bar.innerHTML='<div class="strip52">'+btn('prev','이전')+'<div class="roll52"></div>'+btn('next','다음')+'</div><div class="actions52"><b></b>'+btn('add','사진 추가')+(window.showDirectoryPicker&&!window.AndroidSave?btn('folder','폴더'):'')+btn('star','즐겨찾기')+btn('edit','편집')+btn('share','공유')+btn('trash','삭제')+'</div>'
+ const roll=bar.querySelector('.roll52'),rows=session.rows
+ const button=id=>bar.querySelector('[data-pic="'+id+'"]')
+ const index=()=>rows.indexOf(item)
+ const star=()=>button('star').classList.toggle('lit52',l.has(item.id))
+ let urls=[],busy=false
+ function clean(){urls.forEach(url=>URL.revokeObjectURL(url));urls=[]}
+ signal.addEventListener('abort',clean)
+ function paint(){
+  clean();roll.replaceChildren()
+  const k=index()
+  bar.querySelector('b').textContent=(k+1)+' / '+rows.length
+  button('prev').disabled=k===0;button('next').disabled=k===rows.length-1
+  star()
+  const start=Math.max(0,Math.min(k-12,rows.length-25))
+  rows.slice(start,start+25).forEach((row,n)=>{
+   const tile=document.createElement('button'),img=new Image()
+   img.loading='lazy';img.alt=row.name;tile.title=row.name
+   img.src=URL.createObjectURL(row.file);urls.push(img.src)
+   tile.dataset.num=start+n
+   tile.setAttribute('aria-current',String(item===row))
+   tile.append(img);roll.append(tile)
+   if(item===row)requestAnimationFrame(()=>{roll.scrollLeft=tile.offsetLeft-(roll.clientWidth-tile.offsetWidth)/2})
+  })
+  requestAnimationFrame(()=>{if(!signal.aborted)resize52()})
+ }
+ const blocked=()=>busy||view.wait||view.lock||signal.aborted||document.querySelector('dialog[open]')
+ async function go(row){
+  if(blocked()||!row||row===item)return
+  if(row.size>180*1024*1024)return x("180MB 이하 사진만 열 수 있습니다.")
+  busy=true
+  try{
+   const probe=new Image(),url=URL.createObjectURL(row.file)
+   try{probe.src=url;await probe.decode()}catch{return x('이 사진은 열 수 없습니다. 다른 사진을 선택하세요.')}finally{URL.revokeObjectURL(url)}
+   if(signal.aborted||view.lock||view.wait||document.querySelector('dialog[open]'))return
+   session.switching=true
+   if(!await Y(false,false,true))return
+   session.switching=false
+   await G(row,external,session)
+  }finally{session.switching=false;busy=false}
+ }
+ async function remove(){
+  if(view.dirty)return x('편집한 사진은 사본 저장 후 삭제하세요.')
+  const cap=access52.get(item.file)
+  const can=cap?.ref||cap?.folder||cap?.handle?.remove
+  const result=await J('사진 삭제','<p class="name52"></p><label class="choice14"><input type="radio" name="mode" value="list" checked>목록에서만 빼기</label>'+(can?'<label class="choice14"><input type="radio" name="mode" value="disk">원본 파일도 삭제</label>':'<p>원본에 접근할 수 없습니다. 이미지 메뉴에서 직접 선택하거나 파일 관리자를 이용하세요.</p>')+'<p>즐겨찾기에 저장한 사본은 유지됩니다.</p>','계속',box=>box.querySelector('.name52').textContent=item.name)
+  if(!result||signal.aborted)return
+  if(result.mode==='disk'){
+   if(!can||!await M('원본을 삭제할까요?',item.name+' 파일이 휴지통을 거치지 않고 영구 삭제될 수 있습니다.','원본 삭제')||signal.aborted)return
+   let ok=false
+   view.wait=true
+   try{ok=await erase52(item)}catch{}finally{view.wait=false}
+   if(!ok)return q('삭제하지 못했습니다','쓰기 권한이 없거나 파일이 변경됐습니다. 원본은 파일 관리자에서 확인하세요.')
+  }
+  r.delete(item.id)
+  const k=index()
+  rows.splice(k,1)
+  if(!rows.length)return Y()
+  const next=rows[Math.min(k,rows.length-1)]
+  session.switching=true
+  await Y(false,true,true)
+  session.switching=false
+  await G(next,external,session)
+ }
+ async function add(folder){
+  const added=await select52(folder)
+  if(!added||signal.aborted)return
+  if(!added.length)return x('열 수 있는 이미지가 없습니다.')
+  let first
+  for(const row of added){
+   const cap=access52.get(row.file)
+   let found
+   for(const old of rows){
+    if(old.file===row.file){found=old;break}
+    const h=access52.get(old.file)?.handle
+    if(h&&cap?.handle&&old.id===row.id&&await h.isSameEntry(cap.handle).catch(()=>false)){
+     if(folder)access52.set(old.file,cap)
+     found=old;break
+    }
+   }
+   if(found){first??=found;continue}
+   rows.push(row);first??=row
+  }
+  paint()
+  if(folder&&first&&!added.some(a=>a.id===item.id))await go(first)
+ }
+ bar.onclick=async ev=>{
+  if(blocked())return
+  const b=ev.target.closest('button')
+  if(!b)return
+  if(b.dataset.num!=null)return go(rows[+b.dataset.num])
+  switch(b.dataset.pic){
+   case 'prev':return go(rows[index()-1])
+   case 'next':return go(rows[index()+1])
+   case 'add':return add(false)
+   case 'folder':return add(true)
+   case 'trash':return remove()
+   case 'star':await action52('starred');star();return
+   case 'edit':return action52('toggle')
+   case 'share':
+    if(root.querySelector('[data-action=shareFile]'))return action52('shareFile')
+    if(navigator.canShare?.({files:[item.file]})){
+     try{await navigator.share({files:[item.file]})}catch(err){if(err.name!=='AbortError')x('공유할 수 없습니다.')}
+    }else x('이 브라우저에서는 파일 공유를 지원하지 않습니다.')
+  }
+ }
+ window.addEventListener('keydown',ev=>{
+  if(blocked()||ev.altKey||ev.metaKey||ev.ctrlKey||ev.target.closest?.('input,textarea,select,[contenteditable]'))return
+  if(!session.focus&&ev.key==='Delete'&&!ev.repeat){ev.preventDefault();return remove()}
+  if(['ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();go(rows[index()+(ev.key==='ArrowLeft'?-1:1)])}
+ },{signal})
+ root.classList.toggle('focus52',!!session.focus)
+ stage.addEventListener('click',ev=>{
+  if(blocked()||view.mod.inking||view.reading||ev.defaultPrevented||(view.zoom&&!session.focus))return
+  session.focus=root.classList.toggle('focus52')
+  resize52()
+ },{signal})
+ let point
+ stage.addEventListener('touchstart',ev=>{
+  point=ev.touches.length===1&&!view.mod.inking&&!view.zoom?ev.touches[0]:null
+ },{passive:true,signal})
+ stage.addEventListener('touchcancel',()=>point=null,{signal})
+ stage.addEventListener('touchend',ev=>{
+  const p=point;point=null
+  if(!p||view.zoom||view.mod.inking||ev.touches.length||!ev.changedTouches.length)return
+  const a=ev.changedTouches[0],dx=p.clientX-a.clientX
+  if(Math.abs(dx)>44&&Math.abs(dx)>1.6*Math.abs(p.clientY-a.clientY)){if(ev.cancelable)ev.preventDefault();go(rows[index()+Math.sign(dx)])}
+ },{passive:false,signal})
+ paint()
+}

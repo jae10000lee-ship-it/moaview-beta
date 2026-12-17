@@ -1,4 +1,4 @@
-# 모아뷰 5.1 웹 화면 베타 테스트
+# 모아뷰 5.2 웹 화면 베타 테스트
 
 - PC 화면: https://jae10000lee-ship-it.github.io/moaview-beta/
 - 모바일 화면: https://jae10000lee-ship-it.github.io/moaview-beta/mobile/
@@ -8,3 +8,5 @@
 라이선스는 licenses.zip에 있습니다.
 
 5.1에서 여러 책을 이어 읽기 목록에 추가하고 개별적으로 제외할 수 있습니다.
+
+5.2 이미지 갤러리에서 여러 장을 넘겨보고 목록 제외와 원본 삭제를 구분할 수 있습니다. 원본 삭제는 쓰기 권한이 필요합니다.

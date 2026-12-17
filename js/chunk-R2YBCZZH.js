@@ -1724,3 +1724,5 @@ async function streamHangul49(v,root,paper,index){
  root.addEventListener('scroll',onScroll,{passive:true})
  entries.forEach(el=>observer.observe(el))
 }
+
+export const current52=()=>o; export {M as action52,_e as resize52};

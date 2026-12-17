@@ -927,3 +927,27 @@ dialog.library42[open]{width:min(950px,96vw);max-width:96vw;height:min(88dvh,855
 .shelf40 .items51 .remove51{color:var(--muted);flex:none}
 .shelf40 .items51 .remove51:hover{color:#c63a45}
 .brand .ver51{font-size:11px;letter-spacing:0;color:var(--primary);padding:3px 5px;background:var(--tint);border-radius:6px}
+
+.photo52 .viewerhead [data-action=starred],.photo52 .viewerhead [data-action=shareFile]{display:none!important}
+#viewer.photo52 #stage:not(.manualPan){touch-action:pan-y}
+.gallery52{flex:none;background:var(--panel);border-top:1px solid var(--stroke);padding:6px 5px max(5px,env(safe-area-inset-bottom));user-select:none}
+.gallery52 button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-width:40px;height:48px;padding:2px 5px;font-size:11px;border-radius:10px;white-space:nowrap}
+.gallery52 button:hover{background:var(--tint);color:var(--primary)}
+.gallery52 button:disabled{opacity:.3}
+.gallery52 [data-pic=trash]{color:#df4453}
+.gallery52 .lit52 svg{fill:#ffbd28;color:#ffbd28}
+.strip52,.actions52,.roll52{display:flex;align-items:center;gap:4px;justify-content:center}
+.strip52,.actions52{max-width:720px;margin:auto}
+.roll52{min-width:0;position:relative;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:3px}
+.roll52 button{padding:0;flex:0 0 44px;height:44px;overflow:hidden;background:var(--shade);border-radius:7px}
+.roll52 button[aria-current=true]{outline:2px solid var(--primary);outline-offset:1px;flex-basis:52px;margin:0 4px}
+.roll52 img{width:100%;height:100%;object-fit:cover}
+.strip52>button span{display:none}
+.actions52{justify-content:space-evenly;margin-top:3px;overflow:auto}
+.actions52 b{color:var(--muted);font-size:12px;white-space:nowrap}
+.name52{overflow-wrap:anywhere;font-weight:700}
+@media(max-height:520px){.gallery52{display:flex;align-items:center;padding:2px}.strip52{flex:1;min-width:0}.actions52 span{display:none}}
+@media print{.gallery52{display:none}}
+#viewer.focus52 :is(.viewerhead,#toolbar,#tools,.gallery52){display:none!important}
+#viewer.focus52 #stage{background:#090a0e}
+#viewer.focus52 #stage #paper{box-shadow:none}
