@@ -116,7 +116,7 @@ function f() {
   queueMicrotask(showResume);
   ((document.title = "\uBAA8\uC544\uBDF0 \xB7 \uBB38\uC11C \uBDF0\uC5B4"),
     (te.innerHTML = `<header class="home-header"><div class="wrap topbar">
- <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.2</small></button>
+ <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.3</small></button>
  <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
  <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
  <main class="wrap home">${
@@ -194,7 +194,7 @@ async function ae(e) {
           ))
         )
           return;
-        (await O("put", e),
+        (await O("put", e.key53||e.handle53?photo52(e.file):e),
           l.set(e.id, e),
           x(
             "\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4.",
@@ -291,7 +291,7 @@ function choose47(kind){
 }
 async function A(e=-1){
  selected35=e
- if(e===5){const rows=await select52();if(rows)start52(rows);return}
+ if(e===5)return browse53()
  const extensions=(e<0?w:[w[e]]).flatMap(t=>t[1].split(' '))
  const suffix=extensions.map(a=>'.'+a)
  if(e<0)suffix.push('.moa','.cbz','.zip','.epub')
@@ -314,7 +314,7 @@ async function A(e=-1){
  choose47(e)
 }
 async function G(e,external=false,session=null) {
-  if(e?.file&&L(e.name)===5&&!session)session={rows:[e]}
+  if(e?.file&&L(e.name)===5&&!session){e=photo52(e.file);session={rows:[e]}}
   if (!(E || !e) && !(F() && !(await Y(!1, !1, !0)))) {
     E = !0;
     try {
@@ -615,7 +615,7 @@ window.savedResult = (ok) => finished?.(ok);
    const file=new File(open.parts,open.name,{type:R(N(open.name))})
    if(file.size!==open.size)return false
    cancel()
-   V(file,true)
+   if(L(file.name)===5)browse53(file,true);else V(file,true)
    return true
   }
  }
@@ -771,68 +771,148 @@ document.addEventListener('click',e=>{
 
 showResume()
 
-// Photo sessions keep capabilities in memory, separate from history and favourites.
-const access52=new WeakMap()
+// Gallery sessions use opaque host IDs. Never send file paths or delete commands.
 function photo52(file){
  return {file,id:JSON.stringify([file.name,file.lastModified,file.size]),name:file.name,size:file.size}
 }
-function photos52(files,handles=[],folder=null,native=false){
- const rows=[]
- Array.from(files).forEach((file,k)=>{
-  if(!file?.size||L(file.name)!==5)return
-  const ref=native?window.AndroidSave?.bindImage52?.(k):null
-  if(ref||handles[k])access52.set(file,{ref,handle:handles[k],folder})
-  rows.push(photo52(file))
- })
- return rows
+function photos52(files){
+ return Array.from(files).filter(f=>f?.size&&L(f.name)===5).map(photo52)
 }
 function start52(rows){
  if(!rows.length)return x('지원되는 이미지 파일을 선택하세요.')
  return G(rows[0],false,{rows})
 }
-async function select52(folder=false){
- try{
-  if(folder){
-   const dir=await window.showDirectoryPicker({id:'moaPhotos'})
-   const hs=[]
-   for await(const h of dir.values())if(h.kind==='file'&&L(h.name)===5)hs.push(h)
-   hs.sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))
-   const files=[]
-   for(const h of hs)files.push(await h.getFile().catch(()=>null))
-   return photos52(files,hs,dir)
-  }
-  if(window.showOpenFilePicker&&!window.AndroidSave){
-   const hs=await window.showOpenFilePicker({id:'moaPhotos',multiple:true,excludeAcceptAllOption:true,types:[{description:'이미지',accept:{'image/*':w[5][1].split(' ').map(a=>'.'+a)}}]})
-   return photos52(await Promise.all(hs.map(h=>h.getFile())),hs)
-  }
- }catch(err){
-  if(err.name==='AbortError')return
-  if(folder){x('폴더를 열 수 없습니다. 사진 추가를 이용하세요.');return}
- }
- const el=document.createElement('input')
- el.type='file';el.hidden=true;el.multiple=true
- el.accept=window.AndroidSave?'image/*':w[5][1].split(' ').map(a=>'.'+a).join(',')
- document.body.append(el)
- return new Promise(resolve=>{
-  el.onchange=()=>{resolve(photos52(el.files,[],null,true));el.remove()}
-  el.oncancel=()=>{el.remove();resolve()}
-  window.AndroidSave?.picker46?.(2)
-  el.click()
+let seq53=0,opening53=false
+const pending53=new Map(),thumbs53=new Map()
+const decode53=data=>new TextDecoder().decode(Uint8Array.fromBase64(data))
+window.reply53=(id,data)=>pending53.get(id)?.(decode53(data))
+function ask53(cmd){
+ return new Promise((resolve,reject)=>{
+  const id=++seq53
+  const timer=setTimeout(()=>{pending53.delete(id);reject(Error('timeout'))},/^(thumb|data)/.test(cmd)?25000:240000)
+  pending53.set(id,data=>{clearTimeout(timer);pending53.delete(id);data==='error'?reject(Error(cmd)):resolve(data)})
+  if(window.MoaPhotos)window.MoaPhotos.ask(id,cmd)
+  else window.chrome.webview.postMessage('gallery53:'+id+':'+cmd)
  })
 }
-async function erase52(item){
- const {handle,folder,ref}=access52.get(item.file)||{}
- if(ref)return window.AndroidSave.removeImage52(ref,item.name,item.size)
- if(!handle)return false
- const owner=folder||handle
- if(owner.requestPermission&&await owner.requestPermission({mode:'readwrite'})!=='granted')return false
- const current=await handle.getFile()
- if(current.name!==item.name||current.size!==item.size||current.lastModified!==item.file.lastModified)return false
- if(folder){
-  if(!await handle.isSameEntry(await folder.getFileHandle(item.name)))return false
-  await folder.removeEntry(item.name)
- }else await handle.remove()
- return true
+function thumb53(row,img){
+ if(row.file){const url=URL.createObjectURL(row.file);img.src=url;return url}
+ if(row.handle53){
+  row.handle53.getFile().then(file=>{
+   if(!img.isConnected)return
+   const url=URL.createObjectURL(file)
+   img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url
+  }).catch(()=>{})
+  return
+ }
+ if(!row.key53)return
+ if(thumbs53.has(row.key53)){img.src=thumbs53.get(row.key53);return}
+ ask53('thumb:'+row.key53).then(data=>{
+  if(!img.isConnected)return
+  img.src='data:image/jpeg;base64,'+data
+  thumbs53.set(row.key53,img.src)
+  if(thumbs53.size>100)thumbs53.delete(thumbs53.keys().next().value)
+ }).catch(()=>{img.alt=row.name})
+}
+async function load53(row){
+ if(row.file)return
+ if(row.handle53){row.file=await row.handle53.getFile();return}
+ const parts=[]
+ for(let off=0;off<row.size;){
+  const bytes=Uint8Array.fromBase64(await ask53('data:'+row.key53+':'+off))
+  if(!bytes.length||off+bytes.length>row.size)throw Error()
+  parts.push(bytes);off+=bytes.length
+ }
+ row.file=new File(parts,row.name,{type:R(N(row.name)),lastModified:row.time53})
+}
+function release53(row){if(row?.key53||row?.handle53)delete row.file}
+async function grid53(rows){
+ if(!rows.length)return
+ return J('사진','<select aria-label="앨범" id="album53"><option value="">최근 사진</option></select><div class="grid53"></div><button type="button" class="more53">더 보기</button>','',(box,done)=>{
+  const albums=box.querySelector('select'),grid=box.querySelector('.grid53'),more=box.querySelector('.more53')
+  for(const [id,name] of new Map(rows.map(a=>[a.folder53,a.album53])))albums.add(new Option(name||'기타',id))
+  const io=new IntersectionObserver(entries=>{
+   for(const en of entries)if(en.isIntersecting){
+    const b=en.target;io.unobserve(b)
+    const row=rows[+b.dataset.i]
+    if(row.key53)thumb53(row,b.firstChild)
+    else row.handle53.getFile().then(file=>{
+     if(!b.isConnected)return
+     const url=URL.createObjectURL(file)
+     b.firstChild.onload=b.firstChild.onerror=()=>URL.revokeObjectURL(url)
+     b.firstChild.src=url
+    }).catch(()=>{})
+   }
+  },{root:box.querySelector('.dialog-content')})
+  box.addEventListener('close',()=>io.disconnect(),{once:true})
+  let at
+  function append(){
+   let count=0
+   while(at<rows.length&&count<72){
+    const ix=at++,row=rows[ix]
+    if(albums.value&&row.folder53!==albums.value)continue
+    const b=document.createElement('button'),img=new Image()
+    b.type='button';b.dataset.i=ix;b.title=img.alt=row.name;b.append(img)
+    b.onclick=()=>{io.disconnect();done(row)}
+    grid.append(b);io.observe(b);count++
+   }
+   more.hidden=at>=rows.length
+  }
+  more.onclick=append
+  albums.onchange=()=>{io.disconnect();grid.replaceChildren();at=0;append()}
+  albums.onchange()
+ },'picker53')
+}
+async function browse53(original=null,external=false){
+ if(opening53)return
+ opening53=true
+ let row,rows=[]
+ try{
+  if(window.MoaPhotos||window.chrome?.webview?.postMessage){
+   const data=await ask53(original?'external':'pick')
+   if(data==='cancel'&&!original)return
+   if(data==='denied'||data==='missing'||!data)throw Error()
+   rows=data.trimEnd().split('\n').map(line=>{
+    const [key53,n,size,time,album,selected,folder53]=line.split('\t')
+    const name=decode53(n)
+    return {key53,name,size:+size,time53:+time,album53:decode53(album),folder53,selected:selected==='1',id:JSON.stringify([name,+time,+size])}
+   }).filter(a=>L(a.name)===5)
+   row=rows.find(a=>a.selected)
+   if(original&&!row&&window.MoaPhotos){
+    const candidates=rows.filter(a=>a.name===original.name&&a.size===original.size)
+    if(candidates.length===1){
+     const match=candidates[0];await load53(match)
+     for(let off=0;off<original.size;off+=524288){
+      const [before,after]=await Promise.all([original,match.file].map(f=>f.slice(off,off+524288).arrayBuffer()))
+      const buf=new Uint8Array(after)
+      if(!new Uint8Array(before).every((n,i)=>n===buf[i]))throw Error()
+     }
+     row=match;row.unconfirmed53=true
+    }
+   }
+   if(original&&(!row||row.name!==original.name||row.size!==original.size))throw Error()
+   if(!row&&!original&&window.MoaPhotos)row=await grid53(rows)
+   if(!row&&!window.MoaPhotos)throw Error()
+  }else if(window.showDirectoryPicker){
+   const dir=await showDirectoryPicker({id:'moaphotos53',startIn:'pictures'})
+   for await(const h of dir.values())if(h.kind==='file'&&L(h.name)===5)rows.push({handle53:h,name:h.name,folder53:'web',album53:dir.name})
+   rows.sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))
+   if(!rows.length)return x('이 폴더에 지원되는 사진이 없습니다.')
+   row=await grid53(rows)
+  }else{
+   const el=document.createElement('input');el.type='file';el.multiple=true;el.accept='image/*'
+   el.onchange=()=>start52(photos52(el.files));el.click();return
+  }
+  if(!row)return
+  rows=rows.filter(other=>other.folder53===row.folder53)
+  if(!window.MoaPhotos)rows.sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))
+  await load53(row)
+  if(row.handle53)Object.assign(row,photo52(row.file))
+  return G(row,external,{rows})
+ }catch(err){
+  if(original){x('같은 폴더에 접근할 수 없어 이 사진만 표시합니다.');return V(original,external)}
+  if(err.name!=='AbortError')x(window.MoaPhotos?'사진 접근 권한과 기기에 저장된 사진을 확인하세요.':'사진 폴더를 열 수 없습니다.')
+ }finally{opening53=false}
 }
 function mount52(session,item,external){
  const view=current52(),signal=view.controller.signal
@@ -843,7 +923,7 @@ function mount52(session,item,external){
  root.append(bar)
  const icons={prev:'ChevronLeft',next:'ChevronRight',add:'Plus',folder:'FolderOpen',star:'Star',edit:'SquarePen',share:'Share2',trash:'Trash2'}
  const btn=(id,name)=>'<button type="button" data-pic="'+id+'" title="'+name+'" aria-label="'+name+'">'+g(icons[id],20)+'<span>'+name+'</span></button>'
- bar.innerHTML='<div class="strip52">'+btn('prev','이전')+'<div class="roll52"></div>'+btn('next','다음')+'</div><div class="actions52"><b></b>'+btn('add','사진 추가')+(window.showDirectoryPicker&&!window.AndroidSave?btn('folder','폴더'):'')+btn('star','즐겨찾기')+btn('edit','편집')+btn('share','공유')+btn('trash','삭제')+'</div>'
+ bar.innerHTML='<div class="strip52">'+btn('prev','이전')+'<div class="roll52"></div>'+btn('next','다음')+'</div><div class="actions52"><b></b>'+btn('star','즐겨찾기')+btn('edit','편집')+btn('share','공유')+btn('trash','휴지통')+'</div>'
  const roll=bar.querySelector('.roll52'),rows=session.rows
  const button=id=>bar.querySelector('[data-pic="'+id+'"]')
  const index=()=>rows.indexOf(item)
@@ -855,13 +935,14 @@ function mount52(session,item,external){
   clean();roll.replaceChildren()
   const k=index()
   bar.querySelector('b').textContent=(k+1)+' / '+rows.length
+  button('trash').hidden=!item.key53||item.unconfirmed53===true
   button('prev').disabled=k===0;button('next').disabled=k===rows.length-1
   star()
   const start=Math.max(0,Math.min(k-12,rows.length-25))
   rows.slice(start,start+25).forEach((row,n)=>{
    const tile=document.createElement('button'),img=new Image()
    img.loading='lazy';img.alt=row.name;tile.title=row.name
-   img.src=URL.createObjectURL(row.file);urls.push(img.src)
+   const url=thumb53(row,img);if(url)urls.push(url)
    tile.dataset.num=start+n
    tile.setAttribute('aria-current',String(item===row))
    tile.append(img);roll.append(tile)
@@ -875,59 +956,40 @@ function mount52(session,item,external){
   if(row.size>180*1024*1024)return x("180MB 이하 사진만 열 수 있습니다.")
   busy=true
   try{
+   try{await load53(row);if(row.handle53)Object.assign(row,photo52(row.file))}catch{return x('사진을 읽지 못했습니다.')}
    const probe=new Image(),url=URL.createObjectURL(row.file)
    try{probe.src=url;await probe.decode()}catch{return x('이 사진은 열 수 없습니다. 다른 사진을 선택하세요.')}finally{URL.revokeObjectURL(url)}
    if(signal.aborted||view.lock||view.wait||document.querySelector('dialog[open]'))return
    session.switching=true
    if(!await Y(false,false,true))return
    session.switching=false
-   await G(row,external,session)
+   release53(item);await G(row,external,session)
   }finally{session.switching=false;busy=false}
  }
  async function remove(){
   if(view.dirty)return x('편집한 사진은 사본 저장 후 삭제하세요.')
-  const cap=access52.get(item.file)
-  const can=cap?.ref||cap?.folder||cap?.handle?.remove
-  const result=await J('사진 삭제','<p class="name52"></p><label class="choice14"><input type="radio" name="mode" value="list" checked>목록에서만 빼기</label>'+(can?'<label class="choice14"><input type="radio" name="mode" value="disk">원본 파일도 삭제</label>':'<p>원본에 접근할 수 없습니다. 이미지 메뉴에서 직접 선택하거나 파일 관리자를 이용하세요.</p>')+'<p>즐겨찾기에 저장한 사본은 유지됩니다.</p>','계속',box=>box.querySelector('.name52').textContent=item.name)
-  if(!result||signal.aborted)return
-  if(result.mode==='disk'){
-   if(!can||!await M('원본을 삭제할까요?',item.name+' 파일이 휴지통을 거치지 않고 영구 삭제될 수 있습니다.','원본 삭제')||signal.aborted)return
-   let ok=false
-   view.wait=true
-   try{ok=await erase52(item)}catch{}finally{view.wait=false}
-   if(!ok)return q('삭제하지 못했습니다','쓰기 권한이 없거나 파일이 변경됐습니다. 원본은 파일 관리자에서 확인하세요.')
-  }
-  r.delete(item.id)
-  const k=index()
-  rows.splice(k,1)
-  if(!rows.length)return Y()
-  const next=rows[Math.min(k,rows.length-1)]
+  if(!item.key53||item.unconfirmed53)return x('이 사진의 휴지통에 접근할 수 없습니다. 설치판의 이미지 메뉴에서 열어 주세요.')
+  busy=true;view.wait=true
+  let next
+  try{
+   const result=await ask53('trash:'+item.key53)
+   if(result==='cancel'||signal.aborted)return
+   if(result!=='ok')throw Error()
+   r.delete(item.id);thumbs53.delete(item.key53)
+   const k=index()
+   rows.splice(k,1)
+   if(rows.length){
+    next=rows[Math.min(k,rows.length-1)]
+    try{await load53(next)}catch{next=null;x('다음 사진을 열지 못했습니다.')}
+   }
+  }catch{x('휴지통을 사용할 수 없어 원본을 그대로 두었습니다.');return}
+  finally{view.wait=false;busy=false}
+  if(!next)return Y()
   session.switching=true
   await Y(false,true,true)
   session.switching=false
+  release53(item)
   await G(next,external,session)
- }
- async function add(folder){
-  const added=await select52(folder)
-  if(!added||signal.aborted)return
-  if(!added.length)return x('열 수 있는 이미지가 없습니다.')
-  let first
-  for(const row of added){
-   const cap=access52.get(row.file)
-   let found
-   for(const old of rows){
-    if(old.file===row.file){found=old;break}
-    const h=access52.get(old.file)?.handle
-    if(h&&cap?.handle&&old.id===row.id&&await h.isSameEntry(cap.handle).catch(()=>false)){
-     if(folder)access52.set(old.file,cap)
-     found=old;break
-    }
-   }
-   if(found){first??=found;continue}
-   rows.push(row);first??=row
-  }
-  paint()
-  if(folder&&first&&!added.some(a=>a.id===item.id))await go(first)
  }
  bar.onclick=async ev=>{
   if(blocked())return
@@ -937,8 +999,6 @@ function mount52(session,item,external){
   switch(b.dataset.pic){
    case 'prev':return go(rows[index()-1])
    case 'next':return go(rows[index()+1])
-   case 'add':return add(false)
-   case 'folder':return add(true)
    case 'trash':return remove()
    case 'star':await action52('starred');star();return
    case 'edit':return action52('toggle')
@@ -957,6 +1017,11 @@ function mount52(session,item,external){
  root.classList.toggle('focus52',!!session.focus)
  stage.addEventListener('click',ev=>{
   if(blocked()||view.mod.inking||view.reading||ev.defaultPrevented||(view.zoom&&!session.focus))return
+  const rect=stage.getBoundingClientRect(),ratio=(ev.clientX-rect.left)/rect.width
+  if(!view.zoom&&rows.length>1&&ev.detail>0){
+   if(ratio<.26)return go(rows[index()-1])
+   if(ratio>.74)return go(rows[index()+1])
+  }
   session.focus=root.classList.toggle('focus52')
   resize52()
  },{signal})

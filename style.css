@@ -967,3 +967,11 @@ dialog.library42[open]{width:min(950px,96vw);max-width:96vw;height:min(88dvh,855
 #viewer.focus52 :is(.viewerhead,#toolbar,#tools,.gallery52){display:none!important}
 #viewer.focus52 #stage{background:#090a0e}
 #viewer.focus52 #stage #paper{box-shadow:none}
+#dialog.picker53{width:min(100%,820px);max-width:100%;max-height:94dvh}
+.picker53 .dialog-content{padding:4px 10px 12px;max-height:78dvh;overflow:auto}
+#album53{width:100%;position:sticky;top:0;z-index:1;background:var(--panel);margin-bottom:10px;font-weight:700}
+.grid53{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:3px}
+.grid53 button{border-radius:5px;aspect-ratio:1;min-width:0;min-height:0;padding:0;overflow:hidden;background:var(--shade)}
+.grid53 img{display:block;width:100%;height:100%;object-fit:cover;font-size:10px}
+.more53{width:100%;margin-top:8px;color:var(--primary)}
+.photo52 .actions52{max-width:490px}
