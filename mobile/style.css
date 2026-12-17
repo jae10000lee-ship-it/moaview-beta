@@ -959,3 +959,11 @@ dialog.library42[open]{width:min(950px,96vw);max-width:96vw;height:min(88dvh,855
 .grid53 img{display:block;width:100%;height:100%;object-fit:cover;font-size:10px}
 .more53{width:100%;margin-top:8px;color:var(--primary)}
 .photo52 .actions52{max-width:490px}
+.access54{display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:710px;margin:0 auto 5px;padding:8px;border-radius:12px;background:var(--tint);color:var(--fg);font-size:13px;line-height:1.45}
+.access54 span{width:100%;margin-bottom:3px}
+#viewer .access54 button,.picker53 .access54 button{font-size:13px;padding:5px 9px;min-height:35px;height:auto;color:var(--primary);background:var(--panel);border-radius:8px;font-weight:650}
+.access54 button[hidden]{display:none!important}
+.access54.mini54{flex-wrap:nowrap;padding:0 8px;background:none;margin-bottom:0}
+.mini54 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;color:var(--muted)}
+#viewer .mini54 button{white-space:nowrap;background:var(--tint)}
+@media(max-height:520px){.gallery52:has(.access54){display:grid;grid-template-columns:1fr auto}.access54{grid-column:1/-1;width:100%;padding:0;flex-wrap:nowrap}.access54 span{width:auto}.actions52{margin:0}}
