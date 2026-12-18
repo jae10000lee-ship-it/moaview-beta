@@ -967,3 +967,18 @@ dialog.library42[open]{width:min(950px,96vw);max-width:96vw;height:min(88dvh,855
 .mini54 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;color:var(--muted)}
 #viewer .mini54 button{white-space:nowrap;background:var(--tint)}
 @media(max-height:520px){.gallery52:has(.access54){display:grid;grid-template-columns:1fr auto}.access54{grid-column:1/-1;width:100%;padding:0;flex-wrap:nowrap}.access54 span{width:auto}.actions52{margin:0}}
+
+.engine55{display:grid;gap:15px;justify-items:center;width:min(85%,380px);text-align:center}
+.engine55 progress{accent-color:var(--primary);width:100%;height:12px}
+.engine55 output{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.engine55>div{display:flex;gap:10px}
+.engine55 button{min-width:102px;min-height:44px}
+.merge55{overflow-wrap:anywhere;white-space:pre-line;line-height:1.55;font-size:14px;margin:10px 0}
+.workitem small .locked55,.locked55{color:#c34629;font-weight:650}
+[data-theme=dark] .locked55{color:#ffac91}
+.slide55{position:absolute;overflow:hidden;pointer-events:none;z-index:3;background:var(--stage);contain:strict}
+.focus52 .slide55{background:#090a0e}
+.slide55>img{position:absolute;object-fit:contain;user-select:none;will-change:transform;max-width:none}
+.slide55 .pending55{filter:blur(2px)}
+
+.photo52 #stage.touchReader:not(.manualPan){touch-action:pan-y}

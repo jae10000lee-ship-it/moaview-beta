@@ -10,7 +10,7 @@ for(const c of [Map,WeakMap]){
 }
 })();
 import {
-  current52,action52,resize52, F as Z,
+  current52,action52,resize52,photoSwap55, F as Z,
   a as i,
   b as K,
   c as y,
@@ -100,7 +100,7 @@ function $() {
           ? b
             ? "\uCD5C\uADFC\uC5D0 \uC5F0 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
             : "\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4."
-          : "\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD55C \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.";
+          : s===3||(!s&&!t)?"등록된 예제 파일이 없습니다.":"\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD55C \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.";
   ((e.innerHTML =
     (s
       ? ""
@@ -116,7 +116,7 @@ function f() {
   queueMicrotask(showResume);
   ((document.title = "\uBAA8\uC544\uBDF0 \xB7 \uBB38\uC11C \uBDF0\uC5B4"),
     (te.innerHTML = `<header class="home-header"><div class="wrap topbar">
- <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.4</small></button>
+ <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.5</small></button>
  <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
  <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
  <main class="wrap home">${
@@ -179,7 +179,7 @@ async function ae(e) {
   if (e)
     try {
       if (l.has(e.id))
-        (await O("delete", e.id),
+        (await favorites55(e,true),
           l.delete(e.id),
           x(
             "\uC990\uACA8\uCC3E\uAE30\uC5D0\uC11C \uD574\uC81C\uD588\uC2B5\uB2C8\uB2E4.",
@@ -194,8 +194,7 @@ async function ae(e) {
           ))
         )
           return;
-        (await O("put", e.key53||e.handle53?photo52(e.file):e),
-          l.set(e.id, e),
+        (await favorites55({... (e.key53||e.handle53?photo52(e.file):e),when:Date.now()}),
           x(
             "\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4.",
           ));
@@ -215,7 +214,7 @@ async function le() {
  <div class="pref"><span>화면 계속 켜기</span><input name="awake" aria-label="화면 계속 켜기" type="checkbox" ${D('awake',false)?'checked':''}></div>
  <div class="pref"><span>삼성 내 파일로 형식별 열기</span><input type="checkbox" name="filter47" aria-label="삼성 내 파일로 형식별 열기" ${D('filter47',true)?'checked':''}></div>
  <p class="subtext">형식 버튼은 삼성 내 파일에서 해당 문서만 모아 봅니다. 선택 후 완료를 누르세요. 파일이 안 보이거나 한 번 눌러 열려면 홈의 ‘한 번 열기’를 이용하세요.</p>
- <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘한 번 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰 5.4’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰 5.4가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 5.4 앱 정보 열기</button></div>
+ <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘한 번 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰 5.5’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰 5.5가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 5.5 앱 정보 열기</button></div>
  <div class="pref"><span>\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D</span><input name="remember" aria-label="\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D" type="checkbox" ${b ? "checked" : ""}></div>
  <p class="subtext">\uCD5C\uADFC \uD30C\uC77C\uC740 \uD604\uC7AC \uCC3D\uC5D0\uB9CC \uCD5C\uB300 20\uAC1C\uAE4C\uC9C0 \uB0A8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC744 \uB044\uBA74 \uBAA9\uB85D\uC774 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4. \uC990\uACA8\uCC3E\uAE30\uB294 \uBCC4\uB3C4\uB85C \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC0AC\uBCF8\uC744 \uBCF4\uAD00\uD569\uB2C8\uB2E4.</p>
  <details open><summary>\uD30C\uC77C\uBCC4 \uD3B8\uC9D1 \uAE30\uB2A5</summary><ul class="features">
@@ -227,7 +226,7 @@ async function le() {
     "\uC801\uC6A9",
     (t) => {
       i("#appDetails20",t).onclick=ev=>{
-       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰 5.4"
+       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰 5.5"
       }
       i("#licenses", t).onclick = async () =>
         U(
@@ -466,7 +465,13 @@ window.addEventListener("drop", (e) => {
     (i("#drop").hidden = !0),
     i("dialog").open || (L(e.dataTransfer.files[0]?.name||"")===5?start52(photos52(e.dataTransfer.files)):V(e.dataTransfer.files[0])));
 });
-window.addEventListener("keydown", (e) => {
+window.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.code==='KeyS'||e.key?.toLowerCase()==='s')&&i('#viewer')&&!i('dialog[open]')){
+  e.preventDefault();e.stopImmediatePropagation()
+  if(!e.repeat)action52('snapshot')
+ }
+},true)
+window.addEventListener("keydown" , (e) => {
   (e.ctrlKey || e.metaKey) &&
     e.key.toLowerCase() === "o" &&
     !i("dialog").open &&
@@ -475,9 +480,7 @@ window.addEventListener("keydown", (e) => {
 f();
 async function reload48(){
  try{
-  const all=await O('getAll')
-  l.clear()
-  all.forEach(item=>l.set(item.id,item))
+  await favorites55()
   $()
  }catch{}
 }
@@ -930,22 +933,34 @@ function mount52(session,item,external){
  const button=id=>bar.querySelector('[data-pic="'+id+'"]')
  const index=()=>rows.indexOf(item)
  const star=()=>button('star').classList.toggle('lit52',l.has(item.id))
- let urls=[],busy=false
+ let urls=[],busy=false,refresh55=()=>{}
  function clean(){urls.forEach(url=>URL.revokeObjectURL(url));urls=[]}
  signal.addEventListener('abort',clean)
  function paint(){
-  clean();roll.replaceChildren()
+  refresh55()
+  const reduce=root.querySelector('.reduce19')
+  if(reduce)reduce.hidden=!['jpg','jpeg','png','webp'].includes(N(item.name))
+  const previous=roll.firstElementChild?.dataset.num
+  const keep=previous!=null&&+previous===Math.max(0,Math.min(index()-12,rows.length-25))&&roll.children.length===Math.min(rows.length,25)&&[...roll.children].every(t=>t.row55===rows[+t.dataset.num])
+  if(!keep){clean();roll.replaceChildren()}
   const k=index()
   bar.querySelector('b').textContent=(k+1)+' / '+rows.length
   button('trash').hidden=!item.key53||item.unconfirmed53===true
   button('prev').disabled=k===0;button('next').disabled=k===rows.length-1
   star()
   const start=Math.max(0,Math.min(k-12,rows.length-25))
+  if(keep){
+   for(const t of roll.children){
+    t.setAttribute('aria-current',String(t.row55===item))
+    if(t.row55===item)roll.scrollTo({left:t.offsetLeft-(roll.clientWidth-t.offsetWidth)/2,behavior:reduced.matches?'instant':'smooth'})
+   }
+   return
+  }
   rows.slice(start,start+25).forEach((row,n)=>{
    const tile=document.createElement('button'),img=new Image()
    img.loading='lazy';img.alt=row.name;tile.title=row.name
    const url=thumb53(row,img);if(url)urls.push(url)
-   tile.dataset.num=start+n
+   tile.row55=row;tile.dataset.num=start+n
    tile.setAttribute('aria-current',String(item===row))
    tile.append(img);roll.append(tile)
    if(item===row)requestAnimationFrame(()=>{roll.scrollLeft=tile.offsetLeft-(roll.clientWidth-tile.offsetWidth)/2})
@@ -983,16 +998,17 @@ function mount52(session,item,external){
    controls54(panel,()=>reconnect('pick'),()=>reconnect('folder'),signal)
   }else{
    panel.classList.add('mini54')
-   const family=session.all54?.filter(v=>v.folder53===item.folder53)||[]
+   const family=()=>session.all54?.filter(v=>v.folder53===item.folder53)||[]
    panel.innerHTML='<span></span><button type="button" class="change54"></button><button type="button" class="folder54">폴더 열기</button>'
    panel.querySelector('span').textContent=session.recent54?'최근 사진':item.album53||'같은 폴더'
    const change=panel.querySelector('.change54')
-   change.hidden=family.length<2||family.length===session.all54?.length
+   refresh55=()=>{change.hidden=family().length<2||family().length===session.all54?.length}
+   refresh55()
    change.textContent=session.recent54?'같은 폴더':'최근 사진'
    change.onclick=()=>{
     if(blocked())return
     session.recent54=!session.recent54
-    const target=session.recent54?session.all54:family.filter(v=>session.all54.includes(v))
+    const target=session.recent54?session.all54:family()
     rows.splice(0,rows.length,...target)
     change.textContent=session.recent54?'같은 폴더':'최근 사진'
     panel.querySelector('span').textContent=session.recent54?'최근 사진':item.album53||'같은 폴더'
@@ -1002,20 +1018,89 @@ function mount52(session,item,external){
   }
  }
  const blocked=()=>busy||view.wait||view.lock||signal.aborted||document.querySelector('dialog[open]')
- async function go(row){
-  if(blocked()||!row||row===item)return
-  if(row.size>180*1024*1024)return x("180MB 이하 사진만 열 수 있습니다.")
+ let slide,tapUntil=0
+ const loading55=new WeakMap()
+ function prepare55(row){
+  if(!loading55.has(row)){
+   const task=load53(row).finally(()=>loading55.delete(row))
+   loading55.set(row,task)
+  }
+  return loading55.get(row)
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function clearSlide(){
+  if(slide&&slide.row!==item)release53(slide.row)
+  slide?.box.remove();slide=null
+ }
+ signal.addEventListener('abort',clearSlide)
+ function drag(row,offset){
+  if(reduced.matches||view.zoom||view.mod.inking||view.dirty||!stage.querySelector('#paper img'))return
+  if(!slide||slide.row!==row){
+   clearSlide()
+   const box=document.createElement('div'),old=stage.querySelector('#paper img'),a=old.cloneNode(),b=new Image()
+   const rect=stage.getBoundingClientRect(),pos=old.getBoundingClientRect(),w=rect.width,h=rect.height
+   box.className='slide55';box.setAttribute('aria-hidden','true')
+   box.style.cssText='position:fixed;left:'+rect.left+'px;top:'+rect.top+'px;width:'+w+'px;height:'+h+'px'
+   a.style.cssText='left:'+(pos.left-rect.left)+'px;top:'+(pos.top-rect.top)+'px;width:'+pos.width+'px;height:'+pos.height+'px'
+   b.style.cssText='inset:0;width:100%;height:100%'
+   if(row.size<=16*1024*1024&&!row.file&&!busy){
+    prepare55(row).then(()=>{if(slide?.row!==row&&item!==row)release53(row)}).catch(()=>{})
+   }
+   const preview=roll.querySelector('[data-num="'+rows.indexOf(row)+'"] img')?.src
+   if(preview)b.src=preview
+   else b.hidden=true
+   box.append(a,b);root.append(box)
+   slide={row,box,a,b,w,h,dir:Math.sign(rows.indexOf(row)-index())}
+  }
+  const {a,b,dir,w}=slide
+  slide.x=Math.max(-w,Math.min(w,offset))
+  a.style.transform='translate3d('+slide.x+'px,0,0)'
+  b.style.transform='translate3d('+(slide.x+dir*w)+'px,0,0)'
+ }
+ async function settle(next){
+  if(!slide)return
+  const {a,b,x,w,dir}=slide,end=next?-dir*w:0
+  const duration=Math.max(95,Math.min(225,225*Math.abs(end-x)/w))
+  await Promise.all([a,b].map((img,n)=>img.animate([{transform:img.style.transform},{transform:'translate3d('+(end+n*dir*w)+'px,0,0)'}],{duration,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'}).finished.catch(()=>{})))
+ }
+ async function revert(){
+  if(!slide||busy)return
   busy=true
+  try{await settle(false)}finally{clearSlide();busy=false}
+ }
+ async function go(row){
+  if(blocked()||!row||row===item)return revert()
+  if(row.size>180*1024*1024){revert();return x('180MB 이하 사진만 열 수 있습니다.')}
+  busy=true
+  let mod
   try{
-   try{await load53(row);if(row.handle53)Object.assign(row,photo52(row.file))}catch{return x('사진을 읽지 못했습니다.')}
-   const probe=new Image(),url=URL.createObjectURL(row.file)
-   try{probe.src=url;await probe.decode()}catch{return x('이 사진은 열 수 없습니다. 다른 사진을 선택하세요.')}finally{URL.revokeObjectURL(url)}
-   if(signal.aborted||view.lock||view.wait||document.querySelector('dialog[open]'))return
-   session.switching=true
-   if(!await Y(false,false,true))return
-   session.switching=false
-   release53(item);await G(row,external,session)
-  }finally{session.switching=false;busy=false}
+   if(view.dirty&&!await M('저장하지 않고 이동할까요?','마지막 저장 후 수정한 내용이 사라집니다.','이동'))return
+   if(signal.aborted)return
+   view.lock=true
+   const moving=slide?.row===row&&slide.b.complete&&slide.b.naturalWidth?settle(true):null
+   await prepare55(row)
+   if(row.handle53)Object.assign(row,photo52(row.file))
+   if(signal.aborted)return
+   mod=await (await import('./js/visual-TDGK5VNU.js')).open(row.file,N(row.name),row)
+   if(signal.aborted)return
+   if(moving)await moving
+   else drag(row,slide?.x||0)
+   if(slide&&!moving){
+    const {b,w,h}=slide,img=mod.photo55,pad=w<600?12:44
+    const scale=Math.max(.03,Math.min(1,(w-pad)/img.naturalWidth,(h-pad)/img.naturalHeight))
+    b.src=img.src;b.hidden=false
+    b.style.width=img.naturalWidth*scale+'px';b.style.height=img.naturalHeight*scale+'px';b.style.margin='auto'
+    await settle(true)
+   }
+   if(signal.aborted)return
+   await photoSwap55(view,row,mod,()=>ae(row),()=>l.has(row.id))
+   mod=null
+   release53(item);item=row
+   if(b){r.delete(row.id);r.set(row.id,{...row,when:Date.now()});if(r.size>20)r.delete(r.keys().next().value)}
+   paint()
+  }catch(err){
+   if(!signal.aborted){console.error(err);await settle(false);x('사진을 읽지 못했습니다. 다른 사진을 선택하세요.')}
+  }finally{mod?.dispose();clearSlide();view.lock=false;busy=false}
  }
  async function remove(){
   if(view.dirty)return x('편집한 사진은 사본 저장 후 삭제하세요.')
@@ -1067,7 +1152,7 @@ function mount52(session,item,external){
  },{signal})
  root.classList.toggle('focus52',!!session.focus)
  stage.addEventListener('click',ev=>{
-  if(blocked()||view.mod.inking||view.reading||ev.defaultPrevented||(view.zoom&&!session.focus))return
+  if(blocked()||performance.now()<tapUntil||view.mod.inking||view.reading||ev.defaultPrevented||(view.zoom&&!session.focus))return
   const rect=stage.getBoundingClientRect(),ratio=(ev.clientX-rect.left)/rect.width
   if(!view.zoom&&rows.length>1&&ev.detail>0){
    if(ratio<.26)return go(rows[index()-1])
@@ -1078,14 +1163,57 @@ function mount52(session,item,external){
  },{signal})
  let point
  stage.addEventListener('touchstart',ev=>{
-  point=ev.touches.length===1&&!view.mod.inking&&!view.zoom?ev.touches[0]:null
+  if(busy)return
+  point=ev.touches.length===1&&!blocked()&&!view.mod.inking&&!view.zoom?ev.touches[0]:null
+  if(!point)clearSlide()
  },{passive:true,signal})
- stage.addEventListener('touchcancel',()=>point=null,{signal})
+ stage.addEventListener('touchmove',ev=>{
+  if(!point||busy||ev.touches.length!==1||view.zoom||view.mod.inking)return
+  const t=ev.touches[0],dx=t.clientX-point.clientX,dy=t.clientY-point.clientY
+  if(!slide&&(Math.abs(dx)<6||Math.abs(dx)<1.45*Math.abs(dy)))return
+  if(ev.cancelable)ev.preventDefault()
+  const target=rows[index()-Math.sign(dx)]
+  if(target&&dx)drag(target,dx)
+  else clearSlide()
+ },{passive:false,signal})
+ stage.addEventListener('touchcancel',()=>{point=null;revert()},{signal})
  stage.addEventListener('touchend',ev=>{
   const p=point;point=null
-  if(!p||view.zoom||view.mod.inking||ev.touches.length||!ev.changedTouches.length)return
+  if(!p||busy||view.zoom||view.mod.inking||ev.touches.length||!ev.changedTouches.length)return revert()
   const a=ev.changedTouches[0],dx=p.clientX-a.clientX
-  if(Math.abs(dx)>44&&Math.abs(dx)>1.6*Math.abs(p.clientY-a.clientY)){if(ev.cancelable)ev.preventDefault();go(rows[index()+Math.sign(dx)])}
+  if(slide||Math.abs(dx)>12)tapUntil=performance.now()+300
+  if(Math.abs(dx)>44&&Math.abs(dx)>1.6*Math.abs(p.clientY-a.clientY)){
+   if(ev.cancelable)ev.preventDefault()
+   go(rows[index()+Math.sign(dx)])
+  }else revert()
  },{passive:false,signal})
  paint()
+}
+
+// Keep the read, duplicate removal and replacement in one IndexedDB transaction.
+function same55(a,b){
+ return a.id===b.id||(!a.demo&&!b.demo&&a.name.normalize('NFC')===b.name.normalize('NFC')&&a.size===b.size)
+}
+async function favorites55(item,remove=false){
+ const db=await re()
+ return new Promise((ok,no)=>{
+  const tx=db.transaction('files','readwrite'),store=tx.objectStore('files'),req=store.getAll()
+  let list=[]
+  req.onsuccess=()=>{
+   for(const current of req.result){
+    if(item&&same55(item,current)){store.delete(current.id);continue}
+    const idx=list.findIndex(t=>same55(t,current))
+    if(idx<0)list.push(current)
+    else{
+     const old=list[idx]
+     if((current.when||current.file?.lastModified||0)>=(old.when||old.file?.lastModified||0)){
+      store.delete(old.id);list[idx]=current
+     }else store.delete(current.id)
+    }
+   }
+   if(item&&!remove){store.put(item);list.push(item)}
+  }
+  tx.oncomplete=()=>{l.clear();for(const row of list)l.set(row.id,row);ok()}
+  tx.onerror=tx.onabort=()=>no(tx.error)
+ })
 }

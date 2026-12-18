@@ -134,7 +134,7 @@ export function workshop(mode='merge',file){
     for(const [i,file] of files.entries()){
      if(genNow!==gen)return
      let count=counts.get(file)
-     if(!count)try{count=(await api.loadPDF(file)).getPageCount();counts.set(file,count)}catch{count='확인 불가'}
+     if(!count)try{count=(await api.loadPDF(file)).getPageCount();counts.set(file,count)}catch(err){count=err.protected55?'보호 PDF · 쪽수 확인 불가'+(mode==='merge'?' · 병합 불가':''):'쪽수 확인 불가';if(genNow===gen)$('#cnt'+i)?.classList.add('locked55')}
      if(genNow!==gen)return
      if(mode==='organize'){
       if(typeof count!=='number'){note('PDF를 열 수 없습니다.');return}

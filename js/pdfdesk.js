@@ -137,7 +137,7 @@ export function mount(v,api){
   const old=v.mod
   v.stream?.close();v.pdfTask?.cancel();v.resize?.disconnect();v.stream=null;v.mod=next
   current=file;v.page=Math.max(0,Math.min(page,next.pages-1));v.reading=false
-  api.redraw();rebuild();await api.show(v.page,true);old.dispose();api.dirty()
+  api.redraw();rebuild();await api.show(v.page,true);old.dispose();api.dirty(file!==v.item.file)
  }
  function remember(stack,entry){
   stack.push(entry)
@@ -183,7 +183,12 @@ export function mount(v,api){
    }
    let extra=[]
    if(k==='merge'){
-    const res=await api.dialog('PDF 병합','<label>추가할 PDF 파일<input id="merge25" name="pdf" type="file" multiple accept=".pdf,application/pdf" required></label><label>삽입 위치<select name="at"><option value="end">문서 끝</option><option value="after">'+(last+1)+'쪽 뒤</option><option value="before">'+(first+1)+'쪽 앞</option><option value="start">문서 맨 앞</option></select></label><p class="subtext">선택한 파일 순서로 합칩니다. 서명·양식·책갈피는 유지되지 않을 수 있습니다.</p>','병합',box=>{box.querySelector('#merge25').onchange=e=>extra=[...e.target.files]})
+    const res=await api.dialog('PDF 병합','<label>추가할 PDF 파일<input id="merge25" name="pdf" type="file" multiple accept=".pdf,application/pdf" required></label><label>삽입 위치<select name="at"><option value="end">문서 끝</option><option value="after">'+(last+1)+'쪽 뒤</option><option value="before">'+(first+1)+'쪽 앞</option><option value="start">문서 맨 앞</option></select></label><p class="subtext">선택한 파일 순서로 합칩니다. 서명·양식·책갈피는 유지되지 않을 수 있습니다.</p>','병합',box=>{box.querySelector('#merge25').onchange=async e=>{
+     extra=[...e.target.files];box.querySelector('.merge55')?.remove()
+     const list=document.createElement('div');list.className='merge55';e.target.closest('label').after(list)
+     const files=extra
+     ;(await import('./process.js')).checkMerge55(files,list)
+    }})
     if(!res||!extra.length)return
     dest=({end:n,after:last+1,before:first,start:0})[res.at]
    }

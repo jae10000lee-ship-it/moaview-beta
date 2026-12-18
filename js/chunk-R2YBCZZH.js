@@ -1262,7 +1262,7 @@ async function M(e, a) {
       if(r.pdfDoc&&!r.text){k("복사가 제한된 PDF입니다.");return}
       await (await import("./logo26.js")).extract(t);return
     }
-    if(e==="snapshot"){if(o.desk&&innerWidth<=760&&!f("#pdfside").hidden)o.desk.run("side");await (await import('./snapshot.js')).snapshot(o);return}
+    if(e==="snapshot"){if(!window.AndroidSave?.capture&&!(window.chrome?.webview?.postMessage&&window.captureWindows)){k("웹 버전에서는 지원하지 않는 기능입니다.");return}if(o.desk&&innerWidth<=760&&!f("#pdfside").hidden)o.desk.run("side");await (await import('./snapshot.js')).snapshot(o);return}
     if(e==="shareFile"){await shareOpen(t);return}
     if(e==="wordEdit"){
      if(!r.paragraphs){await je("읽기 전용","보호되거나 서명된 문서는 편집할 수 없습니다.");return}
@@ -1292,7 +1292,7 @@ async function M(e, a) {
                   ? await Ma()
                   : e === "undo" && r.hasUndo?.()
                     ? (await r.undo(),
-                      sa(),
+                      t.desk&&t.desk.current()===t.item.file&&!r.hasUndo?.()?(t.dirty=t.changed=false):sa(),
                       r.rerenderUndo && (await y(t.page, !0)))
                     : e === "toggle"
                       ? await r.toggle()
@@ -1325,7 +1325,7 @@ async function co(e, a, t, r) {
     c = s.controller.signal;
   ((d.innerHTML = `<section id="viewer"><header class="viewerhead">
  ${g("close", "ChevronLeft", "\uB2EB\uAE30")}${Je(p, !0)}<h1>${n(e.name)}</h1><span class="unsaved" title="\uC800\uC7A5\uD558\uC9C0 \uC54A\uC740 \uBCC0\uACBD \uC0AC\uD56D" hidden></span>
- ${e.fresh ? "" : g("starred", "Star", "\uC6D0\uBCF8 \uC990\uACA8\uCC3E\uAE30")}${['pdf','hwp','hwpx','jpg','jpeg','png','webp'].includes(l)?'<button data-action="reduce19" aria-label="용량 줄이기" title="용량 줄이기" class="reduce19"><span>용량 줄이기</span><i>압축</i></button>':''}${l==="docx"?C("wordEdit","SquarePen","편집","wordBtn"):''}${window.captureWindows?C("snapshot","Crop","캡처","captureBtn"):''}${window.sendWindows?C("shareFile","Share2","공유","shareBtn"):''}${C("save", "Download", "\uC0AC\uBCF8 \uC800\uC7A5", "primary")}</header>
+ ${e.fresh ? "" : g("starred", "Star", "\uC6D0\uBCF8 \uC990\uACA8\uCC3E\uAE30")}${p===5||['pdf','hwp','hwpx','jpg','jpeg','png','webp'].includes(l)?'<button data-action="reduce19" aria-label="용량 줄이기" title="용량 줄이기" class="reduce19"><span>용량 줄이기</span><i>압축</i></button>':''}${l==="docx"?C("wordEdit","SquarePen","편집","wordBtn"):''}${window.captureWindows?C("snapshot","Crop","캡처","captureBtn"):''}${window.sendWindows?C("shareFile","Share2","공유","shareBtn"):''}${C("save", "Download", "\uC0AC\uBCF8 \uC800\uC7A5", "primary")}</header>
  <div id="toolbar"></div><div id="tools" hidden></div><div id="stage"><div id="paper"></div></div><div id="aux" hidden></div>
  <div id="wait"><span class="spinner"></span><b id="waitText">\uBB38\uC11C\uB97C \uC5EC\uB294 \uC911\u2026</b></div></section>`),
     (document.title = e.name + " \xB7 \uBAA8\uC544\uBDF0"),
@@ -1352,7 +1352,7 @@ async function co(e, a, t, r) {
       s.isImage26=p===5,ga(),zoomKeys(s),
       s.quality=Number(localStorage.getItem("pdfQuality25")??1),
       s.mod.pdfDoc&&(await import("./pdfdesk.js")).mount(s,{
-       resize:_e,toast:k,wait:q,dialog:L,redraw:ga,show:y,dirty:sa,
+       resize:_e,toast:k,wait:q,dialog:L,redraw:ga,show:y,dirty:(changed=true)=>{s.dirty=s.changed=changed;F()},
        jump:i=>M("jump",i),
        fit:()=>{const a=f("#stage");s.zoom=Math.min((a.clientWidth-42)/s.mod.width,(a.clientHeight-44)/s.mod.height);_e();if(s.stream)s.stream.jump(s.page);else a.scrollTo(0,0)}
       }),
@@ -1426,7 +1426,7 @@ async function co(e, a, t, r) {
     );
   } catch (x) {
     return (
-      console.error(x),
+      !x?.cancelled&&console.error(x),
       x?.cancelled ||
         (await je(
           "\uD30C\uC77C\uC744 \uC5F4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
@@ -1726,3 +1726,12 @@ async function streamHangul49(v,root,paper,index){
 }
 
 export const current52=()=>o; export {M as action52,_e as resize52};
+
+export async function photoSwap55(v,row,mod,favorite,starred){
+ if(o!==v)throw Error('viewer closed')
+ const old=v.mod
+ Object.assign(v,{item:row,mod,favorite,starred,changed:false,dirty:false,savedName:null,zoom:0})
+ f('.viewerhead h1').textContent=row.name
+ document.title=row.name+' · 모아뷰'
+ ga();await y(0);old.dispose();F()
+}

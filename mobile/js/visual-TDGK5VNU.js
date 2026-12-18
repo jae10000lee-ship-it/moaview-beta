@@ -338,7 +338,7 @@ async function gt(i, r) {
   }
   return (tt = {
     pdfDoc:e?c:null,get inking(){return U},drawNotes(ctx,i){for(const entry of n)if(entry.page===i)k(ctx,entry)},pages: c?.numPages || 1,
-    contain: !e,
+    contain: !e, get photo55(){return e?null:p},
     noUpscale: !e,
     get drawing() {
       return h !== "view";

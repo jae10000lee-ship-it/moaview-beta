@@ -333,7 +333,30 @@ export function range(text,n){
  return [...values]
 }
 export async function loadPDF(file){
- try{return await PDFDocument.load(await bytes(file),{updateMetadata:false})}catch{fail('PDF 열기 실패 · 암호와 파일 형식을 확인하세요.')}
+ try{
+  const pdf=await PDFDocument.load(await bytes(file),{updateMetadata:false,ignoreEncryption:true})
+  if(pdf.isEncrypted||pdf.context.trailerInfo.Encrypt)throw Object.assign(Error(),{protected55:true})
+  return pdf
+ }catch(err){
+  const message=err.protected55?'보호 PDF입니다. 보호가 해제된 사본으로 다시 시도하세요.':'PDF를 열지 못했습니다. 파일 형식이나 손상 여부를 확인하세요.'
+  throw Object.assign(Error('「'+file.name+'」 '+message),{protected55:!!err.protected55})
+ }
+}
+export async function checkMerge55(files,el){
+ for(const f of files){
+  if(!el.isConnected)return
+  const line=document.createElement('div')
+  el.append(line)
+  line.textContent=f.name+' · 확인 중…'
+  try{
+   if(f.size>180*1024*1024)throw Error()
+   const doc=await loadPDF(f)
+   line.textContent=f.name+' · '+doc.getPageCount()+'쪽'
+  }catch(err){
+   line.className='locked55'
+   line.textContent=f.name+(err.protected55?' · 보호 PDF · 쪽수 확인 불가 · 병합 불가':' · 쪽수 확인 불가 · 파일을 확인하세요.')
+  }
+ }
 }
 export async function pages(files,mode,spec,unit,progress){
  const doc=await PDFDocument.create()
