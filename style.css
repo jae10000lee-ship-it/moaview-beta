@@ -994,7 +994,6 @@ dialog.library42[open]{width:min(950px,96vw);max-width:96vw;height:min(88dvh,855
 [data-theme=dark] .locked55{color:#ffac91}
 .slide55{position:absolute;overflow:hidden;pointer-events:none;z-index:3;background:var(--stage);contain:strict}
 .focus52 .slide55{background:#090a0e}
-.slide55>img{position:absolute;object-fit:contain;user-select:none;will-change:transform;max-width:none}
-.slide55 .pending55{filter:blur(2px)}
-
+.slide55>.frame56{position:absolute;inset:0;display:flex;box-sizing:border-box;align-items:safe center;justify-content:safe center;user-select:none;will-change:transform}
+.focus52 .frame56 .paper{box-shadow:none}
 .photo52 #stage.touchReader:not(.manualPan){touch-action:pan-y}

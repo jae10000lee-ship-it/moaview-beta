@@ -10,7 +10,7 @@ for(const c of [Map,WeakMap]){
 }
 })();
 import {
-  current52,action52,resize52,photoSwap55, F as Z,
+  current52,action52,resize52,photoSwap55,fitPhoto56, F as Z,
   a as i,
   b as K,
   c as y,
@@ -116,7 +116,7 @@ function f() {
   queueMicrotask(showResume);
   ((document.title = "\uBAA8\uC544\uBDF0 \xB7 \uBB38\uC11C \uBDF0\uC5B4"),
     (te.innerHTML = `<header class="home-header"><div class="wrap topbar">
- <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.5</small></button>
+ <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.6</small></button>
  <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
  <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
  <main class="wrap home">${
@@ -1069,17 +1069,33 @@ function mount52(session,item,external){
  }
  const blocked=()=>busy||view.wait||view.lock||signal.aborted||document.querySelector('dialog[open]')
  let slide,tapUntil=0
- const loading55=new WeakMap()
- function prepare55(row){
-  if(!loading55.has(row)){
-   const task=load53(row).finally(()=>loading55.delete(row))
-   loading55.set(row,task)
-  }
-  return loading55.get(row)
+ // Decode once. The sliding frame and the final viewer share the same image.
+ async function prepare56(row){
+  await load53(row)
+  if(row.handle53)Object.assign(row,photo52(row.file))
+  if(signal.aborted)throw Error('closed')
+  return (await import('./js/visual-TDGK5VNU.js')).open(row.file,N(row.name),row)
+ }
+ function frame56(){
+  const frame=document.createElement('div')
+  frame.className='frame56'
+  frame.style.padding=getComputedStyle(stage).padding
+  return frame
+ }
+ function place56(target,mod){
+  const img=mod.photo55,paper=document.createElement('div')
+  paper.className='paper media'
+  paper.style.width=img.naturalWidth+'px';paper.style.height=img.naturalHeight+'px'
+  paper.style.zoom=fitPhoto56(stage,img.naturalWidth,img.naturalHeight)
+  paper.append(img);target.b.append(paper)
+  target.mod=mod
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  function clearSlide(){
-  if(slide&&slide.row!==item)release53(slide.row)
+  if(slide&&!slide.transferred){
+   slide.mod?.dispose()
+   if(slide.row!==item)release53(slide.row)
+  }
   slide?.box.remove();slide=null
  }
  signal.addEventListener('abort',clearSlide)
@@ -1087,20 +1103,20 @@ function mount52(session,item,external){
   if(reduced.matches||view.zoom||view.mod.inking||view.dirty||!stage.querySelector('#paper img'))return
   if(!slide||slide.row!==row){
    clearSlide()
-   const box=document.createElement('div'),old=stage.querySelector('#paper img'),a=old.cloneNode(),b=new Image()
-   const rect=stage.getBoundingClientRect(),pos=old.getBoundingClientRect(),w=rect.width,h=rect.height
+   const box=document.createElement('div'),a=frame56(),b=frame56()
+   const rect=stage.getBoundingClientRect(),w=rect.width
    box.className='slide55';box.setAttribute('aria-hidden','true')
-   box.style.cssText='position:fixed;left:'+rect.left+'px;top:'+rect.top+'px;width:'+w+'px;height:'+h+'px'
-   a.style.cssText='left:'+(pos.left-rect.left)+'px;top:'+(pos.top-rect.top)+'px;width:'+pos.width+'px;height:'+pos.height+'px'
-   b.style.cssText='inset:0;width:100%;height:100%'
-   if(row.size<=16*1024*1024&&!row.file&&!busy){
-    prepare55(row).then(()=>{if(slide?.row!==row&&item!==row)release53(row)}).catch(()=>{})
-   }
-   const preview=roll.querySelector('[data-num="'+rows.indexOf(row)+'"] img')?.src
-   if(preview)b.src=preview
-   else b.hidden=true
+   box.style.cssText='position:fixed;left:'+rect.left+'px;top:'+rect.top+'px;width:'+w+'px;height:'+rect.height+'px'
+   const old=stage.querySelector('#paper').cloneNode(true)
+   old.removeAttribute('id');a.append(old)
    box.append(a,b);root.append(box)
-   slide={row,box,a,b,w,h,dir:Math.sign(rows.indexOf(row)-index())}
+   const target=slide={row,box,a,b,w,dir:Math.sign(rows.indexOf(row)-index())}
+   if(!busy&&row.size<=180*1024*1024){
+    target.ready=prepare56(row).then(mod=>{
+     if(slide!==target){mod.dispose();if(slide?.row!==row&&row!==item)release53(row);return}
+     place56(target,mod)
+    }).catch(err=>{target.error=err})
+   }
   }
   const {a,b,dir,w}=slide
   slide.x=Math.max(-w,Math.min(w,offset))
@@ -1127,19 +1143,21 @@ function mount52(session,item,external){
    if(view.dirty&&!await M('저장하지 않고 이동할까요?','마지막 저장 후 수정한 내용이 사라집니다.','이동'))return
    if(signal.aborted)return
    view.lock=true
-   const moving=slide?.row===row&&slide.b.complete&&slide.b.naturalWidth?settle(true):null
-   await prepare55(row)
-   if(row.handle53)Object.assign(row,photo52(row.file))
-   if(signal.aborted)return
-   mod=await (await import('./js/visual-TDGK5VNU.js')).open(row.file,N(row.name),row)
-   if(signal.aborted)return
-   if(moving)await moving
-   else drag(row,slide?.x||0)
-   if(slide&&!moving){
-    const {b,w,h}=slide,img=mod.photo55,pad=w<600?12:44
-    const scale=Math.max(.03,Math.min(1,(w-pad)/img.naturalWidth,(h-pad)/img.naturalHeight))
-    b.src=img.src;b.hidden=false
-    b.style.width=img.naturalWidth*scale+'px';b.style.height=img.naturalHeight*scale+'px';b.style.margin='auto'
+   if(slide&&slide.row!==row)clearSlide()
+   if(slide?.ready){
+    const target=slide
+    await target.ready
+    if(signal.aborted||slide!==target)return
+    if(target.error)throw target.error
+    mod=target.mod
+   }else{
+    mod=await prepare56(row)
+    if(signal.aborted)return
+    drag(row,slide?.x||0)
+    if(slide)place56(slide,mod)
+   }
+   if(slide){
+    slide.transferred=true
     await settle(true)
    }
    if(signal.aborted)return

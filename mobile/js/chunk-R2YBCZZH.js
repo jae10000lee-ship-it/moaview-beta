@@ -882,6 +882,10 @@ function zoomKeys(view){
  },{signal,capture:true})
 }
 
+export function fitPhoto56(stage,width,height){
+ const gap=stage.clientWidth<600?12:44
+ return Math.max(.03,Math.min(1,(stage.clientWidth-gap)/width,(stage.clientHeight-gap)/height))
+}
 function _e() {
   if (!o?.mod) return;
   let e = f("#paper"),
@@ -903,7 +907,7 @@ function _e() {
       t.contain ? (a.clientHeight - r) / (p || 600) : t.pdfDoc ? 2 : 1.2,
       t.noUpscale ? 1 : 2,
     ),
-    s = o.zoom ? Math.min(5, o.zoom) : Math.max(0.03, d);
+    s = o.zoom ? Math.min(5, o.zoom) : t.photo55 ? fitPhoto56(a,l,p) : Math.max(0.03, d);
   ((o.computed = s),
     (e.style.zoom = s),
     refreshPDF(o,e),
