@@ -749,6 +749,32 @@ function na(e) {
   let a = new Error(e);
   return ((a.user = e), a);
 }
+async function confirm57(view){
+ if(view.closing57||f('dialog[open]'))return false
+ view.closing57=true
+ try{
+  const answer=await L('변경 내용을 저장할까요?','<p style="overflow-wrap:anywhere">'+n(view.item.name)+'</p><p class="subtext">저장하지 않고 닫으면 편집한 내용이 사라집니다. 원본 파일은 그대로 유지됩니다.</p>','사본 저장', (box,done)=>{
+   const drop=document.createElement('button')
+   drop.type='button';drop.className='line discard57';drop.textContent='저장 안 함'
+   drop.onclick=()=>done('discard')
+   box.querySelector('.dialog-buttons').prepend(drop)
+  },'close57','취소')
+  if(!answer||o!==view)return false
+  if(answer==='discard')return true
+  await wa(true)
+  return !view.dirty
+ }catch(err){k(err.user||'저장하지 못해 편집 화면을 유지합니다.');return false}
+ finally{view.closing57=false;if(o===view)q('')}
+}
+window.closeCheck57=()=>{
+ if(f('dialog[open]')||o?.closing57||o?.lock||o?.wait||window.batchBusy57)return false
+ if(!o?.dirty)return true
+ const view=o
+ confirm57(view).then(ok=>{
+  if(ok&&view===o){view.dirty=false;window.chrome?.webview?.postMessage('finish()')}
+ })
+ return false
+}
 async function Ye(e = !1, a = !1, t = !1) {
   let r = o;
   return r
@@ -756,11 +782,7 @@ async function Ye(e = !1, a = !1, t = !1) {
       ? !1
       : r.dirty &&
           !a &&
-          !(await oa(
-            "\uC800\uC7A5\uD558\uC9C0 \uC54A\uACE0 \uB2EB\uC744\uAE4C\uC694?",
-            "\uB9C8\uC9C0\uB9C9 \uC800\uC7A5 \uD6C4 \uC218\uC815\uD55C \uB0B4\uC6A9\uC774 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4.",
-            "\uB2EB\uAE30",
-          ))
+          !(await confirm57(r))
         ? (e && history.pushState({ viewer: !0 }, ""), !1)
         : (r.controller.abort(),
           clearTimeout(r.pdfTimer),r.pdfTask?.cancel(),r.stream?.close(),r.mod?.dispose?.(),
@@ -865,8 +887,24 @@ function refreshPDF(v,paper){
 function zoomKeys(view){
  const signal=view.controller.signal
  const allowed=()=>o===view&&!view.wait&&!view.lock&&!f('dialog[open]')
+ const surface=f('#stage')
+ let pan,skipUntil=0
+ surface.addEventListener('pointerdown',e=>{
+  if(!allowed()||!view.isImage26||view.mod.inking||view.mod.drawing||e.pointerType!=='mouse'||e.button!==0||!view.zoom)return
+  if(surface.scrollWidth<=surface.clientWidth&&surface.scrollHeight<=surface.clientHeight)return
+  pan=[e.clientX,e.clientY,surface.scrollLeft,surface.scrollTop];surface.setPointerCapture(e.pointerId)
+  surface.style.cursor='grabbing';e.preventDefault()
+ },{signal})
+ surface.addEventListener('pointermove',e=>{
+  if(!pan)return
+  const dx=pan[0]-e.clientX,dy=pan[1]-e.clientY
+  if(Math.abs(dx)+Math.abs(dy)>3)skipUntil=performance.now()+300
+  surface.scrollTo(pan[2]+dx,pan[3]+dy)
+ },{signal})
+ surface.addEventListener('lostpointercapture',()=>{pan=null;surface.style.cursor=''},{signal})
+ surface.addEventListener('click',e=>{if(performance.now()<skipUntil)e.stopImmediatePropagation()},{capture:true,signal})
  window.addEventListener('wheel',e=>{
-  if(!(e.ctrlKey||e.metaKey))return
+  if(!allowed()||!(e.ctrlKey||e.metaKey||view.isImage26&&surface.contains(e.target)))return
   e.preventDefault()
   if(!allowed()||!e.deltaY)return
   const inside=f('#stage').contains(e.target)
@@ -1151,7 +1189,7 @@ async function shareOpen(view){
  if(ok&&gmail)k('파일 첨부를 요청했습니다. 전송 전에 첨부 문서를 확인하세요.')
  if(!ok)await je('공유할 수 없습니다','사본으로 저장한 후 첨부해 주세요.')
 }
-async function wa() {
+async function wa(closing=false) {
   let e = o,
     a = e.mod,
     t = a.output?.() || D(e.item.name),
@@ -1175,6 +1213,7 @@ async function wa() {
     e.dirty = !1;
     F();
     q("")
+    if(closing)return true
     await window.offerCopy(new File([p],window.savedCopyName||(e.savedName||"문서")+"."+t,{type:p.type}))
   } else k("저장하지 않았습니다.");
 }

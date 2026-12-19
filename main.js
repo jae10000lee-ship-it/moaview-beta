@@ -116,7 +116,7 @@ function f() {
   queueMicrotask(showResume);
   ((document.title = "\uBAA8\uC544\uBDF0 \xB7 \uBB38\uC11C \uBDF0\uC5B4"),
     (te.innerHTML = `<header class="home-header"><div class="wrap topbar">
- <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.6</small></button>
+ <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.7</small></button>
  <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
  <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
  <main class="wrap home">${
@@ -135,7 +135,7 @@ function f() {
  <button data-book="text">${g('BookOpen',24)}<span>전자책<small>TXT · EPUB</small></span></button>
  <button data-book="shelf">나의 책장</button><button data-action="go2" class="docs48">문서 즐겨찾기</button><div class="resume51" hidden></div></div>`
  }
- ${!s?'<div class="quicktools">'+[['merge','Files','PDF 병합'],['delete','Trash2','쪽 삭제'],['split','FileDown','쪽 분리'],['compress','Minimize','용량 줄이기'],['photos','Image','사진 → PDF'],['images','Scan','PDF → 사진'],['word','FileText','PDF → 워드'],['organize','Grid2x2','쪽 관리']].map(([id,ic,t])=>'<button data-work="'+id+'">'+g(ic,19)+t+'</button>').join('')+'</div>':''}
+ ${!s?'<div class="quicktools">'+[['merge','Files','PDF 병합'],['delete','Trash2','쪽 삭제'],['split','FileDown','쪽 분리'],['compress','Minimize','용량 줄이기'],['photos','Image','사진 → PDF'],['images','Scan','PDF → 사진'],['word','FileText','PDF → 워드'],['organize','Grid2x2','쪽 관리']].map(([id,ic,t])=>'<button data-work="'+id+'">'+g(ic,19)+t+'</button>').join('')+'</div><button class="studio57home" data-action="batch57"><span>사진 일괄 편집</span><small>크기 조절 · 필터 · 워터마크</small><b>›</b></button>':''}
  <section id="records"></section>
  ${!s && r.size ? `<div class="more-examples">${p("go3", "Files", "\uC608\uC81C \uD30C\uC77C \uBCF4\uAE30", "quiet")}</div>` : ""}
  <footer>${g("ShieldCheck", 17)} \uD30C\uC77C\uC740 \uC678\uBD80\uB85C \uC804\uC1A1\uB418\uC9C0 \uC54A\uACE0 \uC774 \uAE30\uAE30\uC5D0\uC11C\uB9CC \uC5F4\uB9BD\uB2C8\uB2E4.</footer></main>`),
@@ -290,7 +290,7 @@ function choose47(kind){
 }
 async function A(e=-1){
  selected35=e
- if(e===5)return browse53()
+ if(e===5)return window.chrome?.webview&&!bridge57?pickImage57():browse53()
  const extensions=(e<0?w:[w[e]]).flatMap(t=>t[1].split(' '))
  const suffix=extensions.map(a=>'.'+a)
  if(e<0)suffix.push('.moa','.cbz','.zip','.epub')
@@ -315,7 +315,7 @@ async function A(e=-1){
 async function G(e,external=false,session=null) {
   if(e?.file&&L(e.name)===5&&!session){
     if(window.MoaPhotos)return browse53(e.file,external,'pick')
-    if(e.key53&&window.chrome?.webview)return browse53(e.file,external,'again:'+e.key53)
+    if(e.key53&&window.chrome?.webview&&bridge57)return browse53(e.file,external,'again:'+e.key53)
     e=photo52(e.file);session={rows:[e]}
   }
   if (!(E || !e) && !(F() && !(await Y(!1, !1, !0)))) {
@@ -404,6 +404,7 @@ te.addEventListener("click", async (e) => {
   let a = e.target.closest("[data-key]")?.dataset.key;
   if (t.startsWith("go")) B(+t.slice(2));
   else if (t === "all") B(r.size ? 1 : 3);
+  else if (t === "batch57") launch57();
   else if (t === "choose") A();
   else if (t.startsWith("type")) A(+t.slice(4));
   else if (t === "theme")
@@ -622,7 +623,7 @@ window.savedResult = (ok) => finished?.(ok);
    const file=new File(open.parts,open.name,{type:R(N(open.name))})
    if(file.size!==open.size)return false
    cancel()
-   if(L(file.name)===5)browse53(file,true);else V(file,true)
+   if(L(file.name)===5&&bridge57)browse53(file,true);else V(file,true)
    return true
   }
  }
@@ -784,6 +785,7 @@ function start52(rows){
  if(!rows.length)return x('지원되는 이미지 파일을 선택하세요.')
  return G(rows[0],false,{rows})
 }
+let bridge57=false
 let seq53=0,opening53=false
 const pending53=new Map(),thumbs53=new Map()
 const decode53=data=>new TextDecoder().decode(Uint8Array.fromBase64(data))
@@ -791,12 +793,14 @@ window.reply53=(id,data)=>pending53.get(id)?.(decode53(data))
 function ask53(cmd){
  return new Promise((resolve,reject)=>{
   const id=++seq53
-  const timer=setTimeout(()=>{pending53.delete(id);reject(Error('timeout'))},/^(thumb|data)/.test(cmd)?25000:240000)
+  const timer=setTimeout(()=>{pending53.delete(id);reject(Error('timeout'))},cmd==='probe'?2000:/^(thumb|data)/.test(cmd)?25000:240000)
   pending53.set(id,data=>{clearTimeout(timer);pending53.delete(id);data==='error'?reject(Error(cmd)):resolve(data)})
   if(window.MoaPhotos)window.MoaPhotos.ask(id,cmd)
   else window.chrome.webview.postMessage('gallery53:'+id+':'+cmd)
  })
 }
+function pickImage57(){z.accept='image/*';choose47(5)}
+if(window.chrome?.webview?.postMessage)ask53('probe').then(v=>bridge57=v==='ok').catch(()=>{})
 function thumb53(row,img){
  if(row.file){const url=URL.createObjectURL(row.file);img.src=url;return url}
  if(row.handle53){
@@ -925,7 +929,7 @@ async function browse53(original=null,external=false,reopen=null){
  opening53=true
  let row,rows=[],recent=false
  try{
-  if(window.MoaPhotos||window.chrome?.webview?.postMessage){
+  if(window.MoaPhotos||window.chrome?.webview?.postMessage&&bridge57){
    let cmd=reopen||(original?'external':'pick')
    for(;;){
     const data=await ask53(cmd).catch(err=>{if(window.MoaPhotos)return '';throw err})
@@ -966,8 +970,15 @@ async function browse53(original=null,external=false,reopen=null){
    const item=photo52(original)
    return G(item,external,{rows:[item]})
   }
+  if(window.chrome?.webview&&err.name!=='AbortError'){
+   x('사진 선택기를 다시 엽니다.');pickImage57();return
+  }
   if(err.name!=='AbortError')x(window.MoaPhotos?'사진 목록을 불러오지 못했습니다. 폴더를 직접 열어 주세요.':'사진 폴더를 열 수 없습니다.')
  }finally{opening53=false}
+}
+async function launch57(file){
+ try{await (await import('./js/studio57.js')).studio(file)}
+ catch(err){console.error(err);x('사진 편집 도구를 열 수 없습니다.')}
 }
 function mount52(session,item,external){
  const view=current52(),signal=view.controller.signal
@@ -976,9 +987,9 @@ function mount52(session,item,external){
  bar.className='gallery52'
  root.classList.add('photo52')
  root.append(bar)
- const icons={prev:'ChevronLeft',next:'ChevronRight',add:'Plus',folder:'FolderOpen',star:'Star',edit:'SquarePen',share:'Share2',trash:'Trash2'}
+ const icons={batch:'Image',prev:'ChevronLeft',next:'ChevronRight',add:'Plus',folder:'FolderOpen',star:'Star',edit:'SquarePen',share:'Share2',trash:'Trash2'}
  const btn=(id,name)=>'<button type="button" data-pic="'+id+'" title="'+name+'" aria-label="'+name+'">'+g(icons[id],20)+'<span>'+name+'</span></button>'
- bar.innerHTML='<div class="strip52">'+btn('prev','이전')+'<div class="roll52"></div>'+btn('next','다음')+'</div><div class="actions52"><b></b>'+btn('star','즐겨찾기')+btn('edit','편집')+btn('share','공유')+btn('trash','휴지통')+'</div>'
+ bar.innerHTML='<div class="strip52">'+btn('prev','이전')+'<div class="roll52"></div>'+btn('next','다음')+'</div><div class="actions52"><b></b>'+btn('star','즐겨찾기')+btn('edit','편집')+btn('batch','일괄 편집')+btn('share','공유')+btn('trash','휴지통')+'</div>'
  const roll=bar.querySelector('.roll52'),rows=session.rows
  const button=id=>bar.querySelector('[data-pic="'+id+'"]')
  const index=()=>rows.indexOf(item)
@@ -1206,6 +1217,9 @@ function mount52(session,item,external){
    case 'trash':return remove()
    case 'star':await action52('starred');star();return
    case 'edit':return action52('toggle')
+   case 'batch':
+    if(view.dirty)return x('먼저 편집한 사진을 사본으로 저장해 주세요.')
+    return launch57(item.file)
    case 'share':
     if(root.querySelector('[data-action=shareFile]'))return action52('shareFile')
     if(navigator.canShare?.({files:[item.file]})){
