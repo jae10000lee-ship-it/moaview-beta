@@ -1467,7 +1467,7 @@ async function co(e, a, t, r) {
        jump:i=>M("jump",i),
        fit:()=>{const a=f("#stage");s.zoom=Math.min((a.clientWidth-42)/s.mod.width,(a.clientHeight-44)/s.mod.height);_e();if(s.stream)s.stream.jump(s.page);else a.scrollTo(0,0)}
       }),
-      await gone61(y(0),s),s.loading61=!1,p!==6&&bindGestures(s),
+      await gone61(y(0),s),s.loading61=!1,p!==6&&bindGestures(s),tapHome63(s),
       e.readonly34&&(()=>{f('#viewer').classList.add('view34');const note=f('#paper textarea');if(note)note.readOnly=true})(),
       q(""),
       f("#viewer").addEventListener(
@@ -1586,6 +1586,75 @@ export {
   co as F,
 };
 
+// Two quick taps on an enlarged or reduced document bring back the size it opened with.
+function tapHome63(view){
+ const root=f('#stage'),signal=view.controller.signal
+ let down,last,guard=0
+ const zoomed=()=>{
+  const m=view.mod
+  return m.fluid||view.reading?Math.abs(view.zoom-1)>.01:view.zoom>0
+ }
+ const ready=()=>o===view&&!view.wait&&!view.lock&&!view.mod.drawing&&!f('dialog[open]')
+ root.addEventListener('touchstart',ev=>{
+  view.home63?.()
+  const t=ev.touches[0]
+  if(ev.touches.length!==1||!ready()||!zoomed()||ev.target.closest('button,a,input,select')){down=last=null;return}
+  // While a note is being typed, two taps keep selecting a word.
+  const typing=last?last.typing:document.activeElement?.matches('textarea')&&root.contains(document.activeElement)
+  down={x:t.clientX,y:t.clientY,at:ev.timeStamp,typing}
+  if(last&&(ev.timeStamp-last.at>300||Math.hypot(t.clientX-last.x,t.clientY-last.y)>36))last=null
+ },{passive:true,capture:true,signal})
+ root.addEventListener('touchmove',ev=>{
+  const t=ev.touches[0]
+  if(down&&(ev.touches.length>1||Math.hypot(t.clientX-down.x,t.clientY-down.y)>12))down=last=null
+ },{passive:true,capture:true,signal})
+ root.addEventListener('touchcancel',()=>{down=last=null},{signal})
+ root.addEventListener('touchend',ev=>{
+  const tap=down
+  down=null
+  if(!tap||ev.touches.length||ev.timeStamp-tap.at>280||tap.typing){last=null;return}
+  if(!last){last={...tap,at:ev.timeStamp};return}
+  last=null
+  if(!ready()||!zoomed())return
+  // Without this the second tap would also edit a cell, open the keyboard or turn to the next photo.
+  if(ev.cancelable)ev.preventDefault()
+  guard=performance.now()+350
+  if(root.contains(document.activeElement))document.activeElement.blur()
+  home63(view,tap.x,tap.y)
+ },{passive:false,capture:true,signal})
+ root.addEventListener('click',ev=>{if(performance.now()<guard){ev.preventDefault();ev.stopPropagation()}},{capture:true,signal})
+}
+// Glides back to the first size and keeps the tapped spot under the finger.
+function home63(view,x,y){
+ const root=f('#stage'),paper=f('#paper'),sheet=paper.classList.contains('sheet')
+ if(!sheet&&(view.mod.fluid||view.reading)){
+  const box=paper.matches('.note')?paper:paper.querySelector('textarea')||root,at=box.scrollTop/Math.max(1,box.scrollHeight)
+  ca(0);box.scrollTop=at*box.scrollHeight
+  return
+ }
+ const scale=()=>sheet?view.zoom:view.computed,home=sheet?1:0,from=scale(),r=paper.getBoundingClientRect(),px=(x-r.left)/from,py=(y-r.top)/from
+ const set=zoom=>{
+  view.zoom=zoom;_e()
+  const q=paper.getBoundingClientRect()
+  root.scrollLeft+=q.left+px*scale()-x
+  root.scrollTop+=q.top+py*scale()-y
+ }
+ set(home)
+ const to=scale()
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(to/from-1)<.02)return
+ set(from)
+ let frame,start
+ const end=()=>{cancelAnimationFrame(frame);view.home63=null;if(o===view&&paper.isConnected)set(home)}
+ const step=now=>{
+  start??=now
+  const k=Math.min(1,(now-start)/190)
+  if(k===1||o!==view||!paper.isConnected)return end()
+  set(from*Math.pow(to/from,1-Math.pow(1-k,3)))
+  frame=requestAnimationFrame(step)
+ }
+ view.home63=end
+ frame=requestAnimationFrame(step)
+}
 function bindGestures(view){
  const root=f('#stage'),signal=view.controller.signal
  root.classList.add('touchReader')

@@ -218,7 +218,7 @@ async function le() {
  <div class="pref"><span>화면 계속 켜기</span><input name="awake" aria-label="화면 계속 켜기" type="checkbox" ${D('awake',false)?'checked':''}></div>
  <div class="pref"><span>삼성 내 파일로 형식별 열기</span><input type="checkbox" name="filter47" aria-label="삼성 내 파일로 형식별 열기" ${D('filter47',true)?'checked':''}></div>
  <p class="subtext">형식 버튼은 삼성 내 파일에서 해당 문서만 모아 봅니다. 선택 후 완료를 누르세요. 파일이 안 보이거나 한 번 눌러 열려면 홈의 ‘파일 열기’를 이용하세요.</p>
- <p class="subtext ver58">모아뷰 5.7 · 빌드 56</p>
+ <p class="subtext ver58">모아뷰 5.7 · 빌드 57</p>
  <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘파일 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 앱 정보 열기</button></div>
  <div class="pref"><span>\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D</span><input name="remember" aria-label="\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D" type="checkbox" ${b ? "checked" : ""}></div>
  <p class="subtext">\uCD5C\uADFC \uD30C\uC77C\uC740 \uD604\uC7AC \uCC3D\uC5D0\uB9CC \uCD5C\uB300 20\uAC1C\uAE4C\uC9C0 \uB0A8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC744 \uB044\uBA74 \uBAA9\uB85D\uC774 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4. \uC990\uACA8\uCC3E\uAE30\uB294 \uBCC4\uB3C4\uB85C \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC0AC\uBCF8\uC744 \uBCF4\uAD00\uD569\uB2C8\uB2E4.</p>
@@ -689,7 +689,7 @@ const guide={
  '파일과 공유':{
  choose:['파일 열기','기본 연결 앱을 바꾸지 않고 문서를 엽니다.'],memo:['새 메모','텍스트를 작성해 TXT로 저장합니다.'],go0:['홈','파일 열기와 자주 쓰는 도구로 돌아갑니다.'],go1:['최근 파일','최근에 연 문서를 찾아 다시 엽니다.'],go2:['즐겨찾기','별표로 표시한 문서를 모아 봅니다.'],starred:['별표','현재 파일을 즐겨찾기에 추가하거나 해제합니다.'],settings:['설정','PDF 넘김 방식과 화면 유지 등 사용 환경을 조정합니다.'],theme:['화면 테마','밝은 화면과 어두운 화면을 전환합니다.'],save:['사본 저장','암호 설정에서 열기 암호와 편집 암호를 따로 선택합니다. PDF는 PDF로, 다른 형식은 암호를 설정하면 모아뷰 전용 .moa로 저장됩니다.'],shareFile:['공유','Gmail에 문서를 첨부하거나 다른 앱으로 보냅니다. 수신자와 첨부를 확인하세요.'],snapshot:['캡처','테두리로 크기를 조절하고 안쪽을 끌어 옮기세요. 바깥에서 다시 그릴 수 있습니다.'],logo26:['로고 추출','현재 보던 위치에서 휠이나 두 손가락으로 확대하고 로고를 드래그하세요. 배경을 제거해 PNG로 저장합니다.'],help26:['기능 도움말','메뉴 이름이나 설명을 검색합니다. 모바일에서는 버튼을 길게 눌러도 됩니다.']},
  '문서 보기':{
- side:['쪽 목록','짧게 누르면 해당 쪽으로 이동합니다. 오른쪽 손잡이(≡)를 끌거나 한 쪽을 길게 누르고 위아래로 끌면 순서가 바뀝니다. PC에서는 마우스로 끌어 놓으세요. Delete 키를 누르면 고른 쪽을 삭제합니다. 체크한 쪽은 아래에서 순서를 바꾸거나 회전·삭제할 수 있습니다. 체크하지 않으면 현재 쪽이 대상입니다.'],quality:['선명도','기본·선명하게·더 선명하게 순으로 변경합니다. 원본 화질은 그대로입니다.'],fitPage:['쪽 맞춤','현재 페이지 전체가 한 화면에 들어오도록 조정합니다.'],fit:['너비 맞춤','확대 배율을 초기화해 문서를 화면 폭에 맞춥니다.'],expand:['전체 도구','가려진 PDF 편집 도구를 여러 줄로 펼치거나 접습니다.'],layout24:['한글 보정','한글 문서의 글자 겹침과 위쪽 테두리를 보정해 표시합니다.'],more:['확대','문서만 확대합니다. 두 손가락이나 Ctrl과 마우스 휠도 사용할 수 있습니다.'],less:['축소','본문의 표시 배율을 낮춥니다.'],prev:['이전 쪽','바로 앞 페이지로 이동합니다.'],next:['다음 쪽','바로 뒤 페이지로 이동합니다.'],read:['읽기','문서에서 추출한 본문과 원래 화면 사이를 전환합니다.'],find:['검색','텍스트가 있는 문서에서 원하는 단어를 찾습니다.'],etc:['더 보기','파일 정보와 추가 작업을 확인합니다.'],close:['닫기','현재 화면을 닫습니다. 저장하지 않은 편집 내용을 확인하세요.']},
+ side:['쪽 목록','짧게 누르면 해당 쪽으로 이동합니다. 오른쪽 손잡이(≡)를 끌거나 한 쪽을 길게 누르고 위아래로 끌면 순서가 바뀝니다. PC에서는 마우스로 끌어 놓으세요. Delete 키를 누르면 고른 쪽을 삭제합니다. 체크한 쪽은 아래에서 순서를 바꾸거나 회전·삭제할 수 있습니다. 체크하지 않으면 현재 쪽이 대상입니다.'],quality:['선명도','기본·선명하게·더 선명하게 순으로 변경합니다. 원본 화질은 그대로입니다.'],fitPage:['쪽 맞춤','현재 페이지 전체가 한 화면에 들어오도록 조정합니다.'],fit:['너비 맞춤','확대 배율을 초기화해 문서를 화면 폭에 맞춥니다.'],expand:['전체 도구','가려진 PDF 편집 도구를 여러 줄로 펼치거나 접습니다.'],layout24:['한글 보정','한글 문서의 글자 겹침과 위쪽 테두리를 보정해 표시합니다.'],more:['확대','문서만 확대합니다. 두 손가락이나 Ctrl과 마우스 휠도 사용할 수 있습니다. 화면을 터치로 두 번 누르면 처음 크기로 돌아갑니다.'],less:['축소','본문의 표시 배율을 낮춥니다.'],prev:['이전 쪽','바로 앞 페이지로 이동합니다.'],next:['다음 쪽','바로 뒤 페이지로 이동합니다.'],read:['읽기','문서에서 추출한 본문과 원래 화면 사이를 전환합니다.'],find:['검색','텍스트가 있는 문서에서 원하는 단어를 찾습니다.'],etc:['더 보기','파일 정보와 추가 작업을 확인합니다.'],close:['닫기','현재 화면을 닫습니다. 저장하지 않은 편집 내용을 확인하세요.']},
  'PDF 편집':{
  range:['범위 선택','1, 3-5처럼 입력하거나 홀수·짝수 쪽, 선택 반전을 사용합니다.'],merge:['PDF 병합','PDF 여러 개를 합칩니다. 문서에서는 선택한 쪽 앞이나 뒤에 삽입할 수 있습니다.'],split:['쪽 분리','원하는 쪽을 한 PDF로 추출하거나 한 쪽씩 나눠 ZIP으로 저장합니다.'],del:['쪽 삭제','선택한 쪽을 삭제합니다. 선택이 없으면 현재 쪽에 적용하며 한 쪽 이상 남겨야 합니다.'],ccw:['왼쪽 회전','선택한 쪽 또는 현재 쪽을 반시계 방향으로 90도 돌립니다.'],cw:['오른쪽 회전','선택한 쪽 또는 현재 쪽을 시계 방향으로 90도 돌립니다.'],move:['쪽 이동','선택한 쪽을 원하는 번호로 옮깁니다. PC에서는 축소판을 끌어도 됩니다.'],dup:['쪽 복제','선택한 페이지의 복사본을 마지막 선택 쪽 뒤에 넣습니다.'],blank:['빈 쪽 삽입','현재 쪽 또는 마지막 선택 쪽과 같은 크기의 빈 쪽을 추가합니다.'],reverse:['역순 정렬','여러 쪽을 선택하면 그 쪽끼리 순서를 뒤집습니다. 1쪽 이하 선택 시 전체가 뒤집힙니다.'],undoPage:['편집 취소','마지막 페이지 편집을 되돌립니다. 편집 이력은 문서를 닫을 때 사라집니다.'],redo:['다시 실행','취소했던 페이지 편집을 다시 적용합니다.'],organize:['쪽 관리','축소판을 보며 순서를 바꾸고 회전하거나 제외할 쪽을 지정합니다.']},
  '변환과 편집':{
@@ -1126,7 +1126,7 @@ function mount52(session,item,external){
   }
  }
  const blocked=()=>busy||view.wait||view.lock||signal.aborted||document.querySelector('dialog[open]')
- let slide,tapUntil=0,turning=false,step=0
+ let tap63,slide,tapUntil=0,turning=false,step=0
  const gap62=24,near62=new Map()
  // Decode once. The sliding frame and the final viewer share the same image.
  async function prepare56(row,ac,quiet=false){
@@ -1407,8 +1407,11 @@ function mount52(session,item,external){
    if(ratio>.74)return turn62(1)
   }
   if(turning)return
-  session.focus=root.classList.toggle('focus52')
-  resize52()
+  const flip=()=>{session.focus=root.classList.toggle('focus52');resize52()}
+  clearTimeout(tap63)
+  // On an enlarged photo a second tap may follow, and that one restores the size instead.
+  if(view.zoom&&ev.pointerType==='touch')tap63=setTimeout(()=>{if(view.zoom&&!blocked())flip()},320)
+  else flip()
  },{signal})
  // from: where the finger went down. base: where it was when the photo began to follow.
  let point
@@ -1441,7 +1444,7 @@ function mount52(session,item,external){
   // Pixels per millisecond. A finger that rested before letting go has no speed.
   const v=ev.timeStamp-t1>80?0:(a.clientX-x0)/Math.max(8,ev.timeStamp-t0),along=-v*Math.sign(dx)
   if(slide)slide.v=v
-  if(slide||Math.abs(dx)>12)tapUntil=performance.now()+300
+  if(p.base!=null||Math.abs(dx)>12)tapUntil=performance.now()+300
   if(Math.abs(dx)>1.6*Math.abs(p.y-a.clientY)&&(Math.abs(dx)>44&&along>-.3||Math.abs(dx)>18&&along>.3)){
    if(ev.cancelable)ev.preventDefault()
    turn62(Math.sign(dx))
