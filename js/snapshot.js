@@ -7,12 +7,25 @@ const colors=['#ec3347','#ff9224','#ffdf18','#00ad6b','#2464f3','#883be6','#1015
 const screen=()=>window.captureWindows()
 export async function snapshot(viewer){
  let img
- try{img=await screen()}catch{throw {user:'화면을 캡처하지 못했습니다. 문서가 표시된 후 다시 시도해 주세요.'}}
+ // The picture is taken from the document area, so progress may only appear on the button.
+ const shot=document.querySelector('.captureBtn'),slow=setTimeout(()=>{shot?.classList.add('shoot61');shot?.setAttribute('aria-busy','true')},250)
+ try{
+  img=await new Promise((ok,no)=>{
+   if(viewer)viewer.cancel61=()=>no({cancelled:true})
+   screen().then(ok,no)
+  })
+ }catch(err){
+  if(err?.cancelled||err?.user)throw err
+  throw {user:'화면을 캡처하지 못했습니다. 문서가 표시된 후 다시 시도해 주세요.'}
+ }finally{
+  clearTimeout(slow);shot?.classList.remove('shoot61');shot?.removeAttribute('aria-busy')
+  if(viewer)viewer.cancel61=null
+ }
  const dlg=document.querySelector('#dialog'),$=q=>dlg.querySelector(q)
  let W=img.width,H=img.height,unit=Math.max(.5,W/document.querySelector('#stage').clientWidth)
  dlg.className='clip15'
  dlg.innerHTML='<header><button id="exit15" aria-label="닫기">'+icon('X')+'</button><b>영역 캡처</b><button id="undo15" aria-label="실행 취소">'+icon('Undo2')+'</button><button id="redo15" aria-label="다시 실행">'+icon('Redo2')+'</button><button id="reset15">전체 캡처</button></header>'+
- '<div id="options39"><button id="trim39">여백 제거</button><button id="block39">영역 추천</button><button id="hd39">쪽 전체 HD</button><button id="long39">긴 캡처</button><button id="zoom39">100%</button></div><div id="board15"><canvas></canvas></div><div id="hint15" role="status"></div>'+
+ '<div id="options39"><button id="trim39">여백 제거</button><button id="block39">영역 추천</button><button id="hd39">쪽 전체 HD</button><button id="long39">긴 캡처</button><button id="zoom39">100%</button><button id="halt61" hidden>캡처 취소</button></div><div id="board15"><canvas></canvas></div><div id="hint15" role="status"></div>'+
  '<div id="tools15" hidden><div id="pens15">'+Object.keys(names).map(key=>'<button data-pen="'+key+'">'+(key==='arrow'?'<span>↗</span>':key==='box'?'<span>▭</span>':icon(symbols[key],18))+names[key]+'</button>').join('')+'</div>'+
  '<div id="colors15">'+colors.map((col,i)=>'<button data-col="'+col+'" style="--ink:'+col+'" aria-label="'+['빨강','주황','노랑','초록','파랑','보라','검정','흰색'][i]+'"></button>').join('')+'</div>'+
  '<div id="size15"><label for="line15">굵기</label><input type="range" id="line15" min="1" max="12" value="3"><output>3</output></div></div>'+
@@ -253,16 +266,27 @@ export async function snapshot(viewer){
             {x:x+Math.ceil(Math.min(a,right+pad)*w/a),y:y+Math.ceil(Math.min(b,bottom+pad)*h/b)})
   render();hint('추천 영역을 확인하고 테두리로 조절하세요.')
  }
+ let halt=null
  async function pdfCapture(long){
   if(items.length){hint('표시를 저장한 뒤 캡처를 다시 시작하세요.');return}
   busy=true
+  let task,at=viewer.page+1
+  const stop=new Promise((_,no)=>{halt=()=>{hint('취소하는 중…');no({cancelled:true})}})
+  stop.catch(()=>{})
+  // One stuck page must not hold the capture screen forever.
+  const step=job=>{
+   let timer
+   return Promise.race([job,stop,new Promise((_,no)=>{timer=setTimeout(()=>no({late:true}),window.pageWait61||30000)})]).finally(()=>clearTimeout(timer))
+  }
+  $('#halt61').hidden=false
   try{
    const pdf=viewer.mod.pdfDoc,start=viewer.page
    const end=long?Math.min(pdf.numPages,start+10):start+1
    const pages=[]
    let width=0,height=0
    for(let i=start;i<end;i++){
-    const page=await pdf.getPage(i+1),vp=page.getViewport({scale:1})
+    at=i+1
+    const page=await step(pdf.getPage(i+1)),vp=page.getViewport({scale:1})
     width=Math.max(width,vp.width);height+=vp.height
     pages.push({page,vp,i})
    }
@@ -272,11 +296,12 @@ export async function snapshot(viewer){
    const g=out.getContext('2d');g.fillStyle='white';g.fillRect(0,0,out.width,out.height)
    let y=0
    for(const {page,i} of pages){
-    hint((i+1)+'쪽 고해상도 캡처 중…')
+    at=i+1;hint((i+1)+'쪽 고해상도 캡처 중…'+(pages.length>1?' ('+(i-start+1)+'/'+pages.length+')':''))
     const canvas=document.createElement('canvas'),viewport=page.getViewport({scale})
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height)
     const context=canvas.getContext('2d')
-    await page.render({canvas,canvasContext:context,viewport}).promise
+    task=page.render({canvas,canvasContext:context,viewport})
+    await step(task.promise);task=null
     viewer.mod.drawNotes?.(context,i)
     g.drawImage(canvas,Math.floor((out.width-canvas.width)/2),Math.round(y))
     y+=viewport.height;canvas.width=1
@@ -284,8 +309,11 @@ export async function snapshot(viewer){
    const next=await createImageBitmap(out)
    img.close();img=next;W=img.width;H=img.height;crop=[0,0,W,H];redo=[]
    refresh();hint((start+1)+(end>start+1?'~'+end:'')+'쪽 · '+W+' × '+H+' px')
-  }catch{hint('페이지를 불러오지 못했습니다. 화면 캡처를 이용하세요.')}
-  finally{busy=false}
+  }catch(err){
+   task?.cancel()
+   hint(err?.cancelled?'캡처를 취소했습니다. 이전 화면을 유지합니다.':err?.late?at+'쪽을 그리는 데 너무 오래 걸려 중단했습니다. 화면 캡처를 이용하세요.':'페이지를 불러오지 못했습니다. 화면 캡처를 이용하세요.')
+  }
+  finally{busy=false;halt=null;$('#halt61').hidden=true}
  }
  function cancelText(){pop.hidden=true;draft=null;render()}
  async function exportClip(share,copy=false){
@@ -368,6 +396,7 @@ export async function snapshot(viewer){
  const ro=new ResizeObserver(()=>{fit();render()})
  function exit(){
   if(!panel.hidden){if(!busy)panel.hidden=true;return}
+  if(halt){halt();return}
   if(busy)return
   if(!pop.hidden){cancelText();return}
   if((saved.length!==items.length||items.some((a,i)=>a!==saved[i]))&&Date.now()>confirmUntil){
@@ -379,6 +408,7 @@ export async function snapshot(viewer){
  dlg.oncancel=e=>{e.preventDefault();exit()}
  dlg.onclick=e=>{
   const b=e.target.closest('button')
+  if(b&&halt&&['halt61','exit15'].includes(b.id)){halt();return}
   if(!b||busy||drag||touches.size)return
   if(b.dataset.route){sendClip(+b.dataset.route);return}
   if(!panel.hidden&&b.id!=='dismiss21')return

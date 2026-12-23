@@ -641,8 +641,18 @@ function k(e) {
   let a = f("#toast");
   ((a.hidden = !1),
     (a.textContent = e),
+    lift57(a),
     clearTimeout(aa),
-    (aa = setTimeout(() => (a.hidden = !0), 3400)));
+    (aa = setTimeout(() => {
+      a.hidden = !0;
+      a.removeAttribute("popover");
+    }, 3400)));
+}
+// A modal dialog sits in the top layer, so a plain toast would stay hidden behind it.
+function lift57(el){
+ el.removeAttribute('popover')
+ if(!el.showPopover||!document.querySelector('dialog[open]'))return
+ try{el.popover='manual';el.showPopover()}catch{el.removeAttribute('popover')}
 }
 var L = (e, a, t = "\uD655\uC778", r, l = "", p = "\uCDE8\uC18C") =>
     new Promise((d) => {
@@ -766,13 +776,29 @@ async function confirm57(view){
  }catch(err){k(err.user||'저장하지 못해 편집 화면을 유지합니다.');return false}
  finally{view.closing57=false;if(o===view)q('')}
 }
+// Called by the Windows host for X and Alt+F4. Every refusal must tell the user why.
 window.closeCheck57=()=>{
- if(f('dialog[open]')||o?.closing57||o?.lock||o?.wait||window.batchBusy57)return false
- if(!o?.dirty)return true
+ if(o?.closing57)return false
+ if(window.batchBusy57||window.saving57){k('저장 작업이 끝난 뒤 닫아 주세요.');return false}
+ const main=f('#dialog')
+ if(main.open){
+  main.dispatchEvent(new Event('cancel',{cancelable:true}))
+  if(main.open){k('열려 있는 창을 먼저 닫아 주세요.');return false}
+ }
+ if(!o?.dirty){
+  // The book reader stores the reading position when it closes.
+  f('#book40[open]')?.dispatchEvent(new Event('cancel',{cancelable:true}))
+  return true
+ }
  const view=o
- confirm57(view).then(ok=>{
-  if(ok&&view===o){view.dirty=false;window.chrome?.webview?.postMessage('finish()')}
- })
+ ;(async()=>{
+  // Let a cancelled dialog release the viewer before asking.
+  for(let n=0;n<10&&(view.lock||view.wait);n++)await new Promise(r=>setTimeout(r,30))
+  if(view!==o)return
+  if(view.lock||view.wait){k('작업이 끝난 뒤 닫아 주세요.');return}
+  for(const d of document.querySelectorAll('dialog[open]'))d.dispatchEvent(new Event('cancel',{cancelable:true}))
+  if(await confirm57(view)&&view===o){view.dirty=false;window.chrome?.webview?.postMessage('finish()')}
+ })()
  return false
 }
 async function Ye(e = !1, a = !1, t = !1) {
@@ -797,12 +823,13 @@ async function Ye(e = !1, a = !1, t = !1) {
 }
 addEventListener("popstate", () => {
   if(f(".manual26[open]")){f(".manual26").close();if(o)history.pushState({viewer:true},"");return}
+  const top57=[...document.querySelectorAll("dialog[open]")].at(-1);
   o &&
-    (f("dialog").open
-      ? (f("dialog").dispatchEvent(new Event("cancel")),
+    (top57
+      ? (top57.dispatchEvent(new Event("cancel",{cancelable:true})),
         history.pushState({ viewer: !0 }, ""))
       : o.wait
-        ? history.pushState({ viewer: !0 }, "")
+        ? (history.pushState({ viewer: !0 }, ""), stop61(o))
         : Ye(!0));
 });
 addEventListener("beforeunload", (e) => {
@@ -810,6 +837,9 @@ addEventListener("beforeunload", (e) => {
 });
 function sa() {
   o && ((o.dirty = !0), (o.changed = !0), F());
+}
+function clean57() {
+  o && ((o.dirty = o.changed = !1), F());
 }
 function F() {
   o?.desk?.sync();
@@ -920,6 +950,13 @@ function zoomKeys(view){
  },{signal,capture:true})
 }
 
+// Back at the fitted size, 0 restores photo navigation by click and swipe.
+function fitSnap57(view,zoom){
+ const img=view.mod.photo55
+ if(!img||view.mod.inking)return zoom
+ const fit=fitPhoto56(f('#stage'),view.mod.width||img.naturalWidth,view.mod.height||img.naturalHeight)
+ return Math.abs(zoom/fit-1)<.02?0:zoom
+}
 export function fitPhoto56(stage,width,height){
  const gap=stage.clientWidth<600?12:44
  return Math.max(.03,Math.min(1,(stage.clientWidth-gap)/width,(stage.clientHeight-gap)/height))
@@ -961,7 +998,7 @@ function ca(e,focus=null) {
  const paper=f("#paper"),box=paper.getBoundingClientRect(),bounds=stage.getBoundingClientRect(),cx=focus?.clientX??(bounds.left+stage.clientWidth/2),cy=focus?.clientY??(bounds.top+stage.clientHeight/2);
   (o.mod.fluid || o.reading
     ? (o.zoom = e ? Math.min(2.5, Math.max(0.55, o.zoom * e)) : 1)
-    : (o.zoom = e ? Math.min(5, Math.max(0.05, o.computed * e)) : 0),
+    : (o.zoom = e ? fitSnap57(o,Math.min(5, Math.max(0.05, o.computed * e))) : 0),
     _e());if(!o.mod.fluid&&!o.reading){
  const r=paper.getBoundingClientRect()
  stage.scrollLeft+=r.left+(cx-box.left)*o.computed/before-cx
@@ -979,6 +1016,7 @@ function Ca(e) {
 }
 function q(e) {
   ((o.wait = !!e), (f("#wait").hidden = !e), e && Ca(e));
+  const halt=f("#halt61");halt&&(halt.hidden=!(o.loading61||o.cancel61))
 }
 async function y(e = 0, a = !1) {
   let t = o,
@@ -1210,11 +1248,14 @@ async function wa(closing=false) {
   const secured=await lock34.protect(p,t,r)
   p=secured.blob;t=secured.ext
   if (await V(p, (e.savedName || "문서") + "." + t)) {
+    q("");
+    // A download request is not a finished save, so keep the edits until the user confirms.
+    if(e.dirty&&window.downloadOnly&&!(await L('다운로드를 요청했습니다','<p>다운로드 폴더에 파일이 저장됐는지 확인하세요.</p><p class="subtext">확인 전에는 편집한 내용을 그대로 유지합니다.</p>','저장 확인',null,'','계속 편집')))return
     e.dirty = !1;
     F();
     q("")
     if(closing)return true
-    await window.offerCopy(new File([p],window.savedCopyName||(e.savedName||"문서")+"."+t,{type:p.type}))
+    if(!window.downloadOnly)await window.offerCopy(new File([p],window.savedCopyName||(e.savedName||"문서")+"."+t,{type:p.type}))
   } else k("저장하지 않았습니다.");
 }
 async function Ma() {
@@ -1252,10 +1293,13 @@ async function Ma() {
         : await document.documentElement.requestFullscreen()),
     t === "plain")
   ) {
+    let halt=false;e.cancel61=()=>{halt=true}
     q("\uD14D\uC2A4\uD2B8\uB97C \uCD94\uCD9C\uD558\uB294 \uC911\u2026");
     let r = [];
-    for (let l = 0; l < (a.pages || 1); l++)
+    for (let l = 0; l < (a.pages || 1) && !halt; l++)
       (r.push(await a.text(l)), l % 20 === 19 && (await A()));
+    if(halt){k("텍스트 추출을 취소했습니다.");return}
+    e.cancel61=null
     V(
       new Blob(
         [
@@ -1270,14 +1314,30 @@ async function Ma() {
     );
   }
 }
+// Resolves with the job, or stops at once when the viewer is closed.
+function gone61(job,view,late){
+  return new Promise((ok,no)=>{
+    const s=view.controller.signal,out=()=>no({cancelled:true})
+    if(s.aborted)out();else s.addEventListener("abort",out,{once:true})
+    Promise.resolve(job).then(r=>s.aborted?late?.(r):ok(r),no)
+  })
+}
+// "Close" while the viewer is busy: cancel what can be cancelled, otherwise say why it stays open.
+function stop61(v){
+  if(v.loading61)return Ye(!1,!0)
+  if(v.cancel61){v.cancel61();return}
+  if(v.quick61&&!v.wait&&!v.after61){v.after61=true;return}
+  k("작업이 끝난 뒤 닫을 수 있습니다. 잠시만 기다려 주세요.")
+}
 async function M(e, a) {
+  if(e==="close"&&o&&(o.wait||o.lock)&&!f("dialog").open)return stop61(o)
   if (!o || o.wait || o.lock || f("dialog").open) return;
   if(o.item.readonly34&&!['close','starred','less','more','fit','jump','prev','next','find','read','layout24','snapshot','shareFile'].includes(e)){k('읽기 전용입니다. 다시 열고 편집 허용을 선택하세요.');return}
   if (e === "close") return Ye();
   if(e==="undo"&&o.desk?.undo()&&!o.mod.hasUndo?.())return o.desk.run("undo");
   let t = o,
     r = t.mod;
-  t.lock = !0;
+  t.lock = !0;t.quick61=["prev","next","jump","more","less","fit","read","layout24","toggle"].includes(e);
   try {
     if(t.item.protected34&&['etc','reduce19'].includes(e)){k('보호 문서는 사본 저장에서 암호를 다시 설정할 수 있습니다.');return}
     if(e==="reduce19"){
@@ -1302,7 +1362,7 @@ async function M(e, a) {
       await y(t.page,true);k(r.layout24?"한글 글자 폭과 테두리 보정 켜짐":"한글 보정 꺼짐");return
     }
     if(e==="logo26"){
-      if(r.pdfDoc&&!r.text){k("복사가 제한된 PDF입니다.");return}
+      if(r.pdfDoc&&!r.text){k("복사가 제한된 PDF라 로고 추출은 쓸 수 없습니다. 캡처를 이용해 주세요.");return}
       await (await import("./logo26.js")).extract(t);return
     }
     if(e==="snapshot"){if(!window.AndroidSave?.capture&&!(window.chrome?.webview?.postMessage&&window.captureWindows)){k("웹 버전에서는 지원하지 않는 기능입니다.");return}if(o.desk&&innerWidth<=760&&!f("#pdfside").hidden)o.desk.run("side");await (await import('./snapshot.js')).snapshot(o);return}
@@ -1335,12 +1395,13 @@ async function M(e, a) {
                   ? await Ma()
                   : e === "undo" && r.hasUndo?.()
                     ? (await r.undo(),
-                      t.desk&&t.desk.current()===t.item.file&&!r.hasUndo?.()?(t.dirty=t.changed=false):sa(),
+                      (t.desk?t.desk.current()===t.item.file:r.photo55)&&!r.hasUndo?.()?(t.dirty=t.changed=false):sa(),
                       r.rerenderUndo && (await y(t.page, !0)))
                     : e === "toggle"
                       ? await r.toggle()
                       : await r.act?.(e);
   } catch (l) {
+    if(l?.cancelled||t.controller.signal.aborted)return
     (console.error(l),
       await je(
         "\uC791\uC5C5\uC744 \uB9C8\uCE58\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
@@ -1348,7 +1409,9 @@ async function M(e, a) {
           "\uC774 \uD30C\uC77C\uC5D0\uC11C\uB294 \uC791\uC5C5\uC744 \uC644\uB8CC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC6D0\uBCF8\uC740 \uADF8\uB300\uB85C \uC720\uC9C0\uB429\uB2C8\uB2E4.",
       ));
   } finally {
+    t.cancel61=null;t.quick61=false
     o === t && ((t.lock = !1), q(""), F());
+    if(t.after61){t.after61=false;if(o===t)Ye()}
   }
 }
 async function co(e, a, t, r) {
@@ -1370,9 +1433,13 @@ async function co(e, a, t, r) {
  ${g("close", "ChevronLeft", "\uB2EB\uAE30")}${Je(p, !0)}<h1>${n(e.name)}</h1><span class="unsaved" title="\uC800\uC7A5\uD558\uC9C0 \uC54A\uC740 \uBCC0\uACBD \uC0AC\uD56D" hidden></span>
  ${e.fresh ? "" : g("starred", "Star", "\uC6D0\uBCF8 \uC990\uACA8\uCC3E\uAE30")}${p===5||['pdf','hwp','hwpx','jpg','jpeg','png','webp'].includes(l)?'<button data-action="reduce19" aria-label="용량 줄이기" title="용량 줄이기" class="reduce19"><span>용량 줄이기</span><i>압축</i></button>':''}${l==="docx"?C("wordEdit","SquarePen","편집","wordBtn"):''}${C("snapshot","Crop","캡처","captureBtn")}${window.AndroidSave?.share?C("shareFile","Share2","공유","shareBtn"):''}${C("save", "Download", "\uC0AC\uBCF8 \uC800\uC7A5", "primary")}</header>
  <div id="toolbar"></div><div id="tools" hidden></div><div id="stage"><div id="paper"></div></div><div id="aux" hidden></div>
- <div id="wait"><span class="spinner"></span><b id="waitText">\uBB38\uC11C\uB97C \uC5EC\uB294 \uC911\u2026</b></div></section>`),
+ <div id="wait"><span class="spinner"></span><b id="waitText">\uBB38\uC11C\uB97C \uC5EC\uB294 \uC911\u2026</b><button type="button" class="line" id="halt61" data-action="close">취소</button></div></section>`),
     (document.title = e.name + " \xB7 \uBAA8\uC544\uBDF0"),
     history.state?.viewer || history.pushState({ viewer: !0 }, ""));
+  // The full command handlers are attached only after opening, so closing needs its own until then.
+  s.loading61=true
+  f("#viewer").addEventListener("click",u=>{if(s.loading61&&u.target.closest("[data-action=close]"))M("close")},{signal:c})
+  window.addEventListener("keydown",u=>{if(s.loading61&&u.key==="Escape"&&!f("dialog[open]")){u.preventDefault();M("close")}},{signal:c})
   try {
     if ((await A(), e.size > 180 * 1024 * 1024))
       throw na(
@@ -1390,16 +1457,17 @@ async function co(e, a, t, r) {
               : ["doc", "ppt"].includes(l)
                 ? await import("./legacy-M35FEDID.js")
                 : await import("./office-PXEDER7J.js");
-    ((s.mod = await x.open(e.file, l, e)),
+    if(c.aborted)throw {cancelled:true};
+    ((s.mod = await gone61(x.open(e.file, l, e),s,m=>m?.dispose?.())),
       (s.zoom = s.mod.fluid ? 1 : 0),
       s.isImage26=p===5,ga(),zoomKeys(s),
       s.quality=Number(localStorage.getItem("pdfQuality25")??1),
-      s.mod.pdfDoc&&(await import("./pdfdesk.js")).mount(s,{
+      s.mod.pdfDoc&&(await gone61(import("./pdfdesk.js"),s)).mount(s,{
        resize:_e,toast:k,wait:q,dialog:L,redraw:ga,show:y,dirty:(changed=true)=>{s.dirty=s.changed=changed;F()},
        jump:i=>M("jump",i),
        fit:()=>{const a=f("#stage");s.zoom=Math.min((a.clientWidth-42)/s.mod.width,(a.clientHeight-44)/s.mod.height);_e();if(s.stream)s.stream.jump(s.page);else a.scrollTo(0,0)}
       }),
-      await y(0),p!==6&&bindGestures(s),
+      await gone61(y(0),s),s.loading61=!1,p!==6&&bindGestures(s),
       e.readonly34&&(()=>{f('#viewer').classList.add('view34');const note=f('#paper textarea');if(note)note.readOnly=true})(),
       q(""),
       f("#viewer").addEventListener(
@@ -1468,6 +1536,8 @@ async function co(e, a, t, r) {
       !0
     );
   } catch (x) {
+    // Closed while opening: the viewer is already gone.
+    if(c.aborted)return !1
     return (
       !x?.cancelled&&console.error(x),
       x?.cancelled ||
@@ -1508,6 +1578,7 @@ export {
   na as y,
   Ye as z,
   sa as A,
+  clean57,
   ha as B,
   no as C,
   Ca as D,
@@ -1564,7 +1635,9 @@ function bindGestures(view){
   blockTap=time+180
  },{passive:false,signal})
  root.addEventListener('touchend',ev=>{
-  if(pinch&&ev.touches.length<2){pinch=null;track(ev);blockTap=performance.now()+200;return}
+  if(pinch&&ev.touches.length<2){
+   if(view.zoom&&view.mod.photo55&&fitSnap57(view,view.zoom)===0){view.zoom=0;_e()}
+   pinch=null;track(ev);blockTap=performance.now()+200;return}
   if(!ev.touches.length&&drag?.moved&&performance.now()-drag.time<65){
    let {vx,vy}=drag,last=performance.now()
    const slide=now=>{

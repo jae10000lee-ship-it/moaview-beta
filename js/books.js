@@ -464,6 +464,31 @@ export function resumeList51(root,notice){
   list.append(row)
  }
 }
+// TXT files are often cut every 30-40 letters. Each joined line break becomes exactly one character,
+// so saved positions, bookmarks and search offsets keep meaning the same place.
+export function flow58(text){
+ const lines=text.split('\n')
+ const wide=l=>{let n=0;for(let i=0;i<l.length;i++)n+=l.charCodeAt(i)>0x10ff?2:1;return n}
+ const width=lines.map(l=>wide(l.trimEnd()))
+ const sample=width.filter((w,i)=>w&&width[i+1]).sort((a,b)=>a-b)
+ if(sample.length<8)return text
+ const full=sample[Math.floor(sample.length*.9)]
+ if(full<24||full>160)return text
+ const near=sample.filter(w=>w>=full*.75)
+ if(near.length<sample.length*.4)return text
+ // Cut at a fixed width regardless of words: join without a space.
+ const rows=lines.map((l,i)=>i).filter(i=>width[i]>=full*.75&&width[i+1])
+ const even=size=>{const all=rows.map(size).sort((a,b)=>a-b),top=all[Math.floor(all.length*.9)];return all.filter(n=>Math.abs(n-top)<2).length>all.length*.85}
+ const cut=even(i=>lines[i].length)||even(i=>wide(lines[i]))
+ const start=/^[\s\u3000"'“‘「『《〈<\[(【\-–—*·•#=■□◆◇○●▶※]|^\d+[.)]|^제\s?\d+/
+ let out=lines[0]
+ for(let i=1;i<lines.length;i++){
+  const before=lines[i-1].trimEnd(),next=lines[i]
+  const join=width[i-1]>=full*.75&&width[i]&&(!start.test(next)||cut&&/^ [가-힣A-Za-z]/.test(next))&&!(/[.!?…"'”’」』]$/.test(before)&&width[i-1]<full*.92)
+  out+=(join?(cut?'\u200b':' '):'\n')+next
+ }
+ return out
+}
 export async function reader(file,remember,onExit48,resumeKey51){
  if(document.querySelector('#book40'))return
 
@@ -474,14 +499,17 @@ export async function reader(file,remember,onExit48,resumeKey51){
  const entries=txt?null:await archive(file)
  const pages=comic?[...entries.keys()].filter(n=>!/(^|\/)(__MACOSX|\.)/.test(n)&&/\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(n)).sort(new Intl.Collator('ko',{numeric:true}).compare):txt?[]:await epub(entries)
  if(comic&&!pages.length)fail('압축파일 안에 만화 이미지가 없습니다.')
- const text=comic?'':txt?korean(new Uint8Array(await file.arrayBuffer())):pages.join('\n\n')
+ let text=comic?'':txt?korean(new Uint8Array(await file.arrayBuffer())):pages.join('\n\n')
  if(!comic&&!text.trim())fail('빈 문서입니다.')
  const oldKey='book40:'+file.name+':'+file.size
  const key='book41:'+file.name+':'+file.size+':'+await identify(file)
  const nativeLight=typeof window.AndroidSave?.readingLight==='function'
  const prefKey=comic?'comic44':'text44'
- const defaults={tone:comic?'night':'paper',light:nativeLight?0:100,size:22,font:'serif',line:1.85,margin:6,spacing:0,width:100,mode:'scroll',contrast:100,gray:false,taps:true}
+ const defaults={tone:comic?'night':'paper',light:nativeLight?0:100,size:22,font:'serif',line:1.85,margin:6,spacing:0,width:100,mode:'scroll',contrast:100,gray:false,taps:true,turn:'page',...(comic?{}:{view:'auto',wide:820,join:true})}
  const prefs={...defaults,...JSON.parse(localStorage.getItem(prefKey)||localStorage.getItem('reader40')||'{}')}
+ const raw58=text
+ const joined58=txt?flow58(text):text
+ if(prefs.join)text=joined58
  const themes={
   white:['흰색','#ffffff','#1a2330'],paper:['종이','#efe6d2','#352c21'],mint:['민트','#dceee5','#18382f'],sky:['하늘','#e0edfb','#20344e'],
   lilac:['라벤더','#eae4f6','#392c51'],sepia:['갈색','#523e34','#f8ead2'],night:['야간','#191f2c','#e2e6ef'],black:['블랙','#000000','#dbdbdb']
@@ -500,7 +528,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
  if(document.querySelector('#book40'))return
  const box=document.createElement('dialog')
  box.id='book40'
- box.innerHTML=`<header><button id="leave40" aria-label="닫기">←</button><strong></strong><button id="star41"></button><button id="flag40" title="현재 위치에 책갈피 추가">책갈피</button>${comic?'<button id="grid41" title="쪽 미리보기">쪽 목록</button>':""}<button id="config40" aria-label="설정">설정</button></header>
+ box.innerHTML=`<header><button id="leave40" aria-label="닫기">←</button><strong></strong><div class="quick58" role="group" aria-label="보기 방식"><button data-view58="two" title="좌우 두 쪽">두 쪽</button><button data-view58="one" title="한 쪽씩">한 쪽</button><button data-view58="scroll" title="아래로 계속 이어 보기">스크롤</button></div>${comic?'':'<div class="quick58" role="group" aria-label="글자 크기"><button data-size58="-1" aria-label="글자 작게" title="글자 작게">가−</button><button data-size58="1" aria-label="글자 크게" title="글자 크게">가＋</button></div>'}<button id="star41"></button><button id="flag40" title="현재 위치에 책갈피 추가">책갈피</button>${comic?'<button id="grid41" title="쪽 미리보기">쪽 목록</button>':""}<button id="config40" aria-label="설정">설정</button></header>
  <section hidden aria-label="독서 설정">
  <div class="title44"><b>${comic?'만화책':'전자책'} 설정</b><button id="exit44" aria-label="설정 닫기">×</button></div>
  <div class="tabs44"><button>화면</button><button>${comic?'넘김·화질':'글자·여백'}</button><button>${comic?'책갈피':'검색·책갈피'}</button></div>
@@ -513,11 +541,16 @@ export async function reader(file,remember,onExit48,resumeKey51){
  <small>화면 가운데를 누르면 위아래 도구가 숨거나 나타납니다.</small>
  </div>
  <div class="pane44" hidden>
- ${comic?`<label>넘김 방향<select id="mode40"><option value="scroll">웹툰 · 세로</option><option value="page">한 쪽씩 · 왼쪽부터</option><option value="reverse">한 쪽씩 · 오른쪽부터</option></select></label>
+ ${comic?`<label>넘김 방향<select id="mode40"><option value="scroll">웹툰 · 세로</option><option value="page">한 쪽씩 · 왼쪽부터</option><option value="reverse">한 쪽씩 · 오른쪽부터</option><option value="two">두 쪽 · 왼쪽부터</option><option value="tworev">두 쪽 · 오른쪽부터</option></select></label>
+ <label>넘김 모션<select id="turn40"><option value="page">책장 넘기기</option><option value="slide">옆으로 밀기</option><option value="fade">부드럽게 바뀜</option><option value="none">없음</option></select></label>
  ${range('width','그림 너비',60,240,5)}${range('contrast','대비',60,160,5)}
  <label class="tap44">흑백으로 보기<input type="checkbox" id="gray40"></label>`:`
+ <label>보기 방식<select id="view40"><option value="auto">화면에 맞춰 자동</option><option value="two">좌우 두 쪽</option><option value="one">한 쪽씩</option><option value="scroll">아래로 계속 스크롤</option></select></label>
+ <label>넘김 모션<select id="turn40"><option value="page">책장 넘기기</option><option value="slide">옆으로 밀기</option><option value="fade">부드럽게 바뀜</option><option value="none">없음</option></select></label>
+ ${range('wide','본문 폭',480,1400,20)}
  <label>글꼴<select id="font40"><option value="serif">명조</option><option value="sans-serif">고딕</option><option value="system-ui">시스템 기본</option></select></label>
- ${range('size','글자 크기',14,44)}${range('line','줄 간격',1.2,2.6,.05)}${range('spacing','글자 간격',-1,4,.25)}${range('margin','좌우 여백',2,18)}`}
+ ${range('size','글자 크기',14,44)}${range('line','줄 간격',1.2,2.6,.05)}${range('spacing','글자 간격',-1,4,.25)}${range('margin','좌우 여백',2,18)}
+ ${joined58!==raw58?'<label class="tap44">끊긴 줄 이어 붙이기<input type="checkbox" id="join40"></label>':''}`}
  </div>
  <div class="pane44" hidden id="tools44">
  ${comic?'':'<form><input type="search" placeholder="본문 검색"><button>찾기</button></form>'}
@@ -527,6 +560,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
  <div id="confirm44" hidden><b>기본값으로 되돌릴까요?</b><small>읽던 위치와 책갈피는 유지됩니다.</small><div><button id="cancel44">취소</button><button id="yes44">초기화</button></div></div>
  </section>
  <main tabindex="0"><article></article></main>
+ <button class="edge58" id="edgeL58" aria-label="왼쪽으로 넘기기">‹</button><button class="edge58" id="edgeR58" aria-label="오른쪽으로 넘기기">›</button>
  <footer><button id="prev40" aria-label="이전">‹</button><input type="range" aria-label="읽는 위치" min="0" max="1000"><output></output><button id="next40" aria-label="다음">›</button></footer>`
  const $=s=>box.querySelector(s),stage=$('main'),body=$('article'),settings=$('section'),slider=$('footer input')
  $('strong').textContent=file.name
@@ -534,13 +568,16 @@ export async function reader(file,remember,onExit48,resumeKey51){
  const urls=new Map()
  const continuous=()=>comic&&prefs.mode==='scroll'
  const distance=()=>Math.max(0,stage.scrollHeight-stage.clientHeight)
- const status=()=>comic?(current+1)+' / '+pages.length:(fraction*100).toFixed(1)+'%'
+ const spread=()=>comic&&/^two/.test(prefs.mode),rtl=()=>comic&&/rev/.test(prefs.mode)
+ const view58=()=>comic?(continuous()?'scroll':spread()?'two':'one'):prefs.view!=='auto'?prefs.view:innerWidth>=1000&&innerWidth>innerHeight?'two':'scroll'
+ const paged=()=>!comic&&view58()!=='scroll'
+ const status=()=>comic?(current+1)+(spread()&&current+1<pages.length?'-'+(current+2):'')+' / '+pages.length:(fraction*100).toFixed(1)+'%'
  const spans=[],starts=new WeakMap()
  // Keep the original character coordinates for saved positions, images, search and bookmarks.
  const windowed=!comic&&text.length>36000
  let first50=0,last50=text.length,scale50=1,above50,below50,painting50=false
  const imageOffsets=[]
- if(windowed&&pages.images?.length){
+ if(!comic&&pages.images?.length){
   let pos=-1
   for(const src of pages.images){pos=text.indexOf('\uFFFC',pos+1);if(pos<0)break;imageOffsets.push(pos)}
  }
@@ -566,6 +603,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
   painting50=false
  }
  function show50(offset,through=offset){
+  if(paged()){page58(snap58(offset));return}
   if(windowed&&(offset<first50||through>=last50&&last50<text.length))fill50(offset,through)
  }
  function seek50(ratio,at){
@@ -576,7 +614,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
   else restoreAnchor(at||{offset,dy:12})
  }
  function scroll50(){
-  if(!windowed||painting50||!above50||!box.open)return
+  if(!windowed||paged()||painting50||!above50||!box.open)return
   const rect=stage.getBoundingClientRect()
   const a=above50.getBoundingClientRect().bottom-rect.top
   const b=below50.getBoundingClientRect().top-rect.top
@@ -611,6 +649,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
      urls.set(img,url);img.src=url
      await img.decode()
      if(ticket!==img.ticket)return
+     if(paged())return
      const before=img.getBoundingClientRect()
      img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight
      if(before.bottom<stage.getBoundingClientRect().top)stage.scrollTop+=img.getBoundingClientRect().height-before.height
@@ -627,18 +666,111 @@ export async function reader(file,remember,onExit48,resumeKey51){
     }
    },{root:stage,rootMargin:'80% 0px'})
    for(let i=0;i<pages.images.length;i++){
-    const end=windowed?imageOffsets[i]:text.indexOf('\uFFFC',start)
+    const end=imageOffsets[i]
     if(end==null||end>=last50)break
     if(end<start)continue
     if(end<0)break
     append(end);start=end+1
     const img=new Image()
     img.dataset.id=i;img.alt='삽화 '+(i+1)
-    img.style.cssText='width:100%;max-width:620px;aspect-ratio:4/3;object-fit:contain'
+    img.style.cssText=paged()?'width:100%;height:min(420px,'+Math.floor(body.clientHeight*.6)+'px);object-fit:contain;break-inside:avoid':'width:100%;max-width:620px;aspect-ratio:4/3;object-fit:contain'
     body.append(img);observer.observe(img)
    }
   }
   append(last50)
+ }
+ // Page view: lay out the text that follows one offset in CSS columns and measure where the screen ends.
+ let at58=0,end58=0,pageOf58=new Map(),backOf58=new Map()
+ const skip58=i=>{while(i<text.length&&/\s/.test(text[i]))i++;return i}
+ function draw58(a,b){
+  first50=a;last50=b;clear();spans.length=0;renderText43()
+ }
+ function past58(i){
+  const limit=body.getBoundingClientRect().right-1
+  const range=document.createRange()
+  for(let j=i;j<Math.min(last50,i+80);j++){
+   const [node,k]=locate43(j)
+   let node2=node,k2=k
+   if(node.nodeType===3&&k>=node.length){const next=spans[spans.findIndex(x=>x.node===node)+1];if(!next)continue;const el=next.node.previousSibling;if(el?.tagName==='IMG'&&j<next.start)return el.getBoundingClientRect().left>=limit;node2=next.node;k2=0}
+   if(node2.nodeType!==3||k2>=node2.length)continue
+   range.setStart(node2,k2);range.setEnd(node2,k2+1)
+   const box=range.getClientRects()[0]
+   if(box&&(box.width||box.height))return box.left>=limit
+  }
+  return false
+ }
+ const room58=()=>Math.ceil(body.clientWidth*body.clientHeight/(prefs.size*prefs.size*prefs.line*.42))+200
+ function endOf58(a){
+  let room=room58()
+  for(;;){
+   const b=Math.min(text.length,a+room)
+   draw58(a,b)
+   if(body.scrollWidth>body.clientWidth+4)break
+   if(b>=text.length)return b
+   room*=2
+  }
+  let low=a+1,high=last50
+  while(low<high){const m=(low+high)>>1;if(past58(m))high=m;else low=m+1}
+  // Never split an emoji pair.
+  if(/[\uDC00-\uDFFF]/.test(text[low]||''))low--
+  return Math.max(a+1,low)
+ }
+ function page58(offset){
+  at58=Math.max(0,Math.min(Math.max(0,text.trimEnd().length-1),offset))
+  if(!at58||/\s/.test(text[at58]))at58=Math.min(skip58(at58),text.length-1)
+  end58=pageOf58.get(at58)||0
+  if(end58)draw58(at58,end58)
+  else{end58=endOf58(at58);if(end58<last50)draw58(at58,end58)}
+  stage.scrollTop=stage.scrollLeft=body.scrollLeft=0
+  fraction=end58>=text.trimEnd().length?1:at58/text.length
+  progress()
+ }
+ function turn58(direction){
+  if(direction>0){
+   if(end58>=text.trimEnd().length)return
+   const from=at58
+   page58(end58);backOf58.set(at58,from);return
+  }
+  let end=at58
+  while(end>0&&/\s/.test(text[end-1]))end--
+  if(!end)return
+  if(backOf58.has(at58)){page58(backOf58.get(at58));return}
+  // The earliest start whose text still fits is the previous page, so nothing repeats or goes missing.
+  let low=Math.max(0,end-room58()),high=end-1
+  while(low<high){
+   const m=(low+high)>>1
+   draw58(m,end)
+   if(body.scrollWidth>body.clientWidth+4)low=m+1
+   else high=m
+  }
+  if(/[\uDC00-\uDFFF]/.test(text[low]||''))low++
+  low=skip58(low)
+  // The opening page is always full, even if a few lines repeat.
+  if(low<=skip58(0)){page58(0);return}
+  pageOf58.set(low,at58)
+  page58(low)
+ }
+ // A jump to a rough position starts at the paragraph around it.
+ function snap58(offset){
+  const n=text.lastIndexOf('\n',offset-1)
+  return offset-n<600?n+1:offset
+ }
+ function fit58(){
+  if(comic)return
+  const mode=view58(),two=mode==='two'
+  const width=Math.min(stage.clientWidth,prefs.wide*(two?2:1)+(two?80:0))
+  const pad=Math.round(Math.max(paged()&&innerWidth>=760?54:14,prefs.margin/100*Math.min(stage.clientWidth,prefs.wide)))
+  box.dataset.view=mode
+  body.style.maxWidth=width+'px'
+  body.style.paddingInline=pad+'px'
+  body.style.columnGap=pad*2+'px'
+  body.style.columnCount=paged()?(two?2:1):''
+  body.style.columnRule=two?'1px solid color-mix(in srgb,currentColor 14%,transparent)':''
+ }
+ function quick58(){
+  const mode=view58()
+  box.dataset.view=mode
+  box.querySelectorAll('[data-view58]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view58===mode)))
  }
  const star=$('#star41')
  function starState(){
@@ -656,6 +788,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
   finally{star.disabled=false}
  }
  function textAnchor(){
+  if(paged())return {offset:at58,dy:12}
   if(comic||!stage.scrollTop||!document.caretRangeFromPoint)return
   const rect=stage.getBoundingClientRect()
   const x=body.getBoundingClientRect().left+parseFloat(getComputedStyle(body).paddingLeft)+2
@@ -664,6 +797,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
  }
  function restoreAnchor(anchor){
   if(!anchor||comic||anchor.offset>text.length)return
+  if(paged()){page58(anchor.offset);return}
   const range=document.createRange()
   show50(anchor.offset)
   range.setStart(...locate43(anchor.offset));range.collapse(true)
@@ -702,10 +836,11 @@ export async function reader(file,remember,onExit48,resumeKey51){
   grid.querySelector('.selected41').scrollIntoView({block:'center'})
   el.addEventListener('close',()=>{obs.disconnect();for(const url of thumbs.values())URL.revokeObjectURL(url)})
  }
+ let seen58
  function save(){
   if(!remember)return
   try{
-   localStorage.setItem(key,JSON.stringify({...state,page:current,fraction,anchor:textAnchor(),mode:comic?prefs.mode:undefined,time:Date.now(),at:status(),percent:comic?(current+1)*100/pages.length:fraction*100}))
+   localStorage.setItem(key,JSON.stringify({...state,page:current,fraction,anchor:seen58=textAnchor(),mode:comic?prefs.mode:undefined,time:Date.now(),at:status(),percent:comic?(current+1)*100/pages.length:fraction*100}))
    localStorage.removeItem(oldKey)
 
   }catch{}
@@ -723,6 +858,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
    current=low
    const el=body.children[current]
    fraction=Math.max(0,(stage.scrollTop-el.offsetTop)/Math.max(1,el.offsetHeight))
+  }else if(paged()){
   }else if(windowed){
    const at=textAnchor()
    fraction=stage.scrollTop<=0?0:distance()-stage.scrollTop<2?1:at?at.offset/text.length:stage.scrollTop/Math.max(1,distance())
@@ -736,12 +872,20 @@ export async function reader(file,remember,onExit48,resumeKey51){
   if(continuous()){
    const el=body.children[current]
    stage.scrollTop=el.offsetTop+ratio*el.offsetHeight
+  }else if(paged()){
+   page58(ratio>=1?turnEnd58():snap58(Math.round(text.length*ratio)));return
   }else{
    if(comic)showPage()
    if(windowed)seek50(ratio)
    else stage.scrollTop=distance()*ratio
   }
   progress()
+ }
+ // Last full screen of the book.
+ function turnEnd58(){
+  at58=text.length;end58=0;let end=text.trimEnd().length,low=Math.max(0,end-room58()),high=Math.max(0,end-1)
+  while(low<high){const m=(low+high)>>1;draw58(m,end);if(body.scrollWidth>body.clientWidth+4)low=m+1;else high=m}
+  return low
  }
  function release(el){
   const url=urls.get(el)
@@ -773,8 +917,13 @@ export async function reader(file,remember,onExit48,resumeKey51){
  }
  function showPage(){
   clear()
-  const el=document.createElement('div')
-  el.dataset.index=current;body.append(el);paint(el)
+  const work=[]
+  for(const i of spread()?[current,current+1]:[current]){
+   if(i>=pages.length)break
+   const el=document.createElement('div')
+   el.dataset.index=i;body.append(el);work.push(paint(el))
+  }
+  shown58=Promise.all(work)
  }
  function layout(at50){
   box.dataset.tone=prefs.tone
@@ -782,6 +931,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
   body.style.fontSize=prefs.size+'px';body.style.lineHeight=prefs.line
   body.style.width=comic?prefs.width+'%':'100%'
   box.dataset.mode=comic?prefs.mode:'text'
+  fit58();quick58();pageOf58.clear();backOf58.clear()
   if(continuous()){
    clear()
    observer=new IntersectionObserver(records=>{
@@ -792,6 +942,10 @@ export async function reader(file,remember,onExit48,resumeKey51){
     el.dataset.index=i;body.append(el);observer.observe(el)
    }
   }
+  if(paged()){
+   page58(at50?at50.offset:snap58(Math.round(text.length*fraction)));return
+  }
+  if(!comic&&!windowed){first50=0;last50=text.length;clear();spans.length=0;renderText43()}
   if(windowed){
    const style=getComputedStyle(body)
    const columns=Math.max(3,(body.clientWidth-2*parseFloat(style.paddingLeft))/(prefs.size*.87+prefs.spacing))
@@ -828,21 +982,22 @@ export async function reader(file,remember,onExit48,resumeKey51){
    if(el.type==='checkbox')el.checked=prefs[k]
    else el.value=k==='light'&&!prefs.light?50:prefs[k]
    const val=$('[data-val="'+k+'"]')
-   if(val)val.textContent=prefs[k]+({size:'px',margin:'%',width:'%',contrast:'%',spacing:'px'}[k]||'')
+   if(val)val.textContent=prefs[k]+({size:'px',margin:'%',width:'%',contrast:'%',spacing:'px',wide:'px'}[k]||'')
   }
   if(!comic){
-   body.style.paddingInline=prefs.margin+'%'
    body.style.letterSpacing=prefs.spacing+'px'
   }
   lighting()
  }
  function change44(name,value){
+  stop58()
   const a=textAnchor(),oldMode=prefs.mode
   if(name==='reset')Object.assign(prefs,defaults)
   else prefs[name]=value
+  if(!comic&&(name==='join'||name==='reset'))text=prefs.join?joined58:raw58
   look44()
-  if(!comic&&['font','line','margin','spacing','size','reset'].includes(name)){
-   layout(a);if(!windowed)restoreAnchor(a)
+  if(!comic&&['view','wide','join','font','line','margin','spacing','size','reset'].includes(name)){
+   layout(a);if(!windowed&&!paged())restoreAnchor(a)
   }else if(comic&&oldMode!==prefs.mode){
    layout()
   }else if(comic&&(name==='width'||name==='reset')){
@@ -892,7 +1047,6 @@ export async function reader(file,remember,onExit48,resumeKey51){
  $('#config40').onclick=()=>settings.hidden?open44(0):hide44()
  let searchAt=0,previous=''
  if(!comic){
-  if(!windowed)renderText43()
   if(!txt&&pages.length>1){
    const label=document.createElement('label'),toc=document.createElement('select')
    label.textContent='목차'
@@ -904,6 +1058,7 @@ export async function reader(file,remember,onExit48,resumeKey51){
     start+=chapter.length+2
    })
    toc.onchange=()=>{
+    if(paged()){page58(offsets[toc.selectedIndex]);settings.hidden=true;return}
     const range=document.createRange()
     show50(offsets[toc.selectedIndex])
     range.setStart(...locate43(offsets[toc.selectedIndex]));range.collapse(true)
@@ -922,31 +1077,239 @@ export async function reader(file,remember,onExit48,resumeKey51){
    $('form button').textContent='다음'
    previous=word;searchAt=pos+word.length
    const range=document.createRange()
-   show50(pos,searchAt)
+   if(paged()&&!(pos>=at58&&searchAt<=end58))page58(snap58(pos))
+   if(paged()&&searchAt>end58)page58(pos)
+   if(!paged())show50(pos,searchAt)
    range.setStart(...locate43(pos));range.setEnd(...locate43(searchAt))
    const selection=getSelection();selection.removeAllRanges();selection.addRange(range)
-   stage.scrollTop+=range.getBoundingClientRect().top-stage.getBoundingClientRect().top-stage.clientHeight*.4
+   if(paged())stage.scrollTop=body.scrollLeft=0
+   else stage.scrollTop+=range.getBoundingClientRect().top-stage.getBoundingClientRect().top-stage.clientHeight*.4
   }
  }else slider.max=pages.length-1
  slider.oninput=()=>comic?jump(+slider.value):jump(0,slider.value/1000)
- function step(direction){
-  if(comic)jump(current+direction)
+ function move58(direction){
+  if(comic){
+   if(spread()&&direction>0&&current+2>=pages.length)return
+   jump(current+direction*(spread()?2:1))
+  }
+  else if(paged())turn58(direction)
   else stage.scrollBy(0,direction*stage.clientHeight*.88)
+ }
+ // Page turning works on copies laid over the page, so reading, saving and searching never wait for it.
+ let shown58=null,turning58=null,turnAt58=0,slow58=false
+ function copy58(){
+  const base=stage.getBoundingClientRect(),el=document.createElement('div')
+  const picture=img=>{
+   const c=document.createElement('canvas'),b=img.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1)
+   if(!img.naturalWidth||!b.width||!b.height)return null
+   const fit=Math.min(b.width/img.naturalWidth,b.height/img.naturalHeight),w=img.naturalWidth*fit,h=img.naturalHeight*fit
+   c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k))
+   try{c.getContext('2d').drawImage(img,0,0,c.width,c.height)}catch{return null}
+   c.style.cssText='position:absolute;width:'+w+'px;height:'+h+'px;left:'+(b.left-base.left+(b.width-w)/2)+'px;top:'+(b.top-base.top+(b.height-h)/2)+'px'
+   return c
+  }
+  const images=[...body.querySelectorAll('img')]
+  if(!comic){
+   const b=body.getBoundingClientRect(),page=body.cloneNode(true)
+   page.querySelectorAll('img').forEach(img=>{img.removeAttribute('src');img.style.visibility='hidden'})
+   page.style.position='absolute';page.style.margin='0';page.style.maxWidth='none'
+   page.style.left=b.left-base.left+'px';page.style.top=b.top-base.top+'px';page.style.width=b.width+'px';page.style.height=b.height+'px'
+   el.append(page)
+  }
+  const right=body.getBoundingClientRect().right
+  for(const img of images){if(!comic&&img.getBoundingClientRect().left>=right)continue;const c=picture(img);if(c)el.append(c)}
+  return el
+ }
+ function stop58(){turning58?.remove();turning58=null}
+ // One face shows the left half, the right half or all of a copied page.
+ function face58(copy,part,w,h,name){
+  const el=document.createElement('div')
+  el.className='face58 '+name
+  el.style.backgroundColor=stage.style.backgroundColor
+  copy.className='copy58';copy.style.width=w+'px';copy.style.height=h+'px'
+  copy.style.left=part==='right'?-w/2+'px':'0'
+  el.append(copy,document.createElement('i'))
+  return el
+ }
+ // Part of a copied page: x0 is where the part starts on the page.
+ function slice58(copy,x0,y0,w,h){
+  const el=document.createElement('div')
+  el.className='copy58'
+  for(const child of copy.children){
+   if(child.tagName!=='CANVAS'){const page=child.cloneNode(true);page.style.left=parseFloat(child.style.left)-x0+'px';page.style.top=parseFloat(child.style.top)-y0+'px';el.append(page);continue}
+   // Copied canvases lose their picture, so draw only the part that is needed.
+   const left=parseFloat(child.style.left)-x0,top=parseFloat(child.style.top)-y0,full=parseFloat(child.style.width),tall=parseFloat(child.style.height)
+   const a=Math.max(0,left),b=Math.min(w,left+full)
+   if(b<=a)continue
+   const k=child.width/full,c=document.createElement('canvas')
+   c.width=Math.max(1,Math.round((b-a)*k));c.height=child.height
+   c.getContext('2d').drawImage(child,(a-left)*k,0,(b-a)*k,child.height,0,0,c.width,c.height)
+   c.style.cssText='position:absolute;left:'+a+'px;top:'+top+'px;width:'+(b-a)+'px;height:'+tall+'px'
+   el.append(c)
+  }
+  return el
+ }
+ // A sheet made of narrow joined strips. The free edge lifts first and the rest follows, so the paper bends.
+ function curl58(layer,old,next,sign,two,leaving,w,h){
+  const paper=stage.style.backgroundColor,time=two?760:700
+  let x=two?w/2:0,wide=two?w/2:w,top=0,tall=h
+  // One picture page turns by its own edges, not with the empty space around it.
+  if(comic){
+   const all=[...old.children,...next.children].map(c=>[c.style.left,c.style.top,c.style.width,c.style.height].map(parseFloat)).filter(b=>b.every(n=>n===n))
+   if(all.length){
+    top=Math.max(0,Math.min(...all.map(b=>b[1])));tall=Math.min(h,Math.max(...all.map(b=>b[1]+b[3])))-top
+    const left=Math.max(0,Math.min(...all.map(b=>b[0]))),right=Math.min(w,Math.max(...all.map(b=>b[0]+b[2])))
+    if(two)wide=Math.max(x-left,right-x)
+    else{x=left;wide=right-left}
+   }
+  }
+  const single=two?sign:rtl()?-1:1
+  if(!two&&single<0)x+=wide
+  const count=slow58?wide<520?6:8:wide<520?10:14,size=wide/count
+  const steps=30,smooth=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p)}
+  const lead=.62
+  // Angle of the sheet at distance u from the spine, at time t.
+  // A full-width sheet leaves the screen before it lies flat, so it stops there.
+  const reach=!two&&!comic?.8:1
+  const angle=(u,t)=>180*smooth(smooth(t*reach)*(1+lead)-lead*(1-u))
+  const back=!two&&!leaving
+  const times=Array.from({length:steps+1},(_,n)=>n/steps)
+  const play=(el,frames)=>el.animate(back?frames.reverse():frames,{duration:time,easing:'linear',fill:'both'})
+  const sheet=two||leaving?old:next
+  const cast=(side,peak)=>{
+   const el=document.createElement('div');el.className='cast58'
+   el.style.cssText='top:'+top+'px;height:'+tall+'px;width:'+wide+'px;left:'+(side>0?x:x-wide)+'px;background:linear-gradient('+(side>0?90:270)+'deg,#000,#0006 35%,#0000 95%)'
+   play(el,times.map(t=>({opacity:peak(t)})))
+   return el
+  }
+  const base=[]
+  if(two)base.push(face58(old,sign>0?'left':'right',w,h,'half58 '+(sign>0?'left':'right')))
+  else if(!leaving)base.push(face58(old,'all',w,h,'full58'))
+  base.push(cast(single,t=>.24*(1-smooth(t*1.25))))
+  if(two)base.push(cast(-single,t=>.17*Math.sin(Math.PI*smooth(t*1.05))))
+  const root=document.createElement('div')
+  root.className='leaf58'
+  root.style.cssText='left:'+x+'px;top:'+top+'px;height:'+tall+'px'
+  let parent=root,last
+  for(let n=0;n<count;n++){
+   const strip=document.createElement('div'),near=n*size,far=near+size
+   strip.className='strip58'
+   strip.style.cssText='width:'+size+'px;left:'+(n?single*size:single>0?0:-size)+'px;transform-origin:'+(single>0?'0':'100%')+' 50%'
+   const front=document.createElement('div'),rear=document.createElement('div')
+   front.className='face58 front58';rear.className='face58 back58'
+   if(!comic){front.style.backgroundColor=paper;rear.style.backgroundColor=paper}
+   front.append(slice58(sheet,single>0?x+near:x-far,top,size+1,tall))
+   if(two)rear.append(slice58(next,single>0?x-far:x+near,top,size+1,tall))
+   else{
+    // The back of a single sheet is bare paper with the print faintly showing through.
+    if(comic)rear.style.backgroundColor='#ece8df'
+    const ghost=document.createElement('div');ghost.className='ghost58'
+    ghost.append(slice58(sheet,single>0?x+near:x-far,top,size+1,tall));rear.append(ghost)
+   }
+   if(n===count-1)strip.classList.add('edge59',single>0?'right':'left')
+   // Two ramps per face give an even shade across the bend.
+   const light=(u,t,behind)=>{const a=angle(u,t)*Math.PI/180;return (behind?.2:.3)*Math.sin(a)*(behind?1:.55+.45*Math.sin(a/2))}
+   for(const [face,behind] of [[front,false],[rear,true]])for(const end of [0,1]){
+    const ramp=document.createElement('i'),dark=(end===1)===(single>0)!==behind
+    ramp.style.background='linear-gradient('+(dark?90:270)+'deg,#0000,#000)'
+    face.append(ramp)
+    play(ramp,times.map(t=>({opacity:light((n+end)/count,t,behind)})))
+   }
+   strip.append(front,rear);parent.append(strip);parent=strip
+   last=play(strip,times.map(t=>({transform:'rotateY('+-single*(angle((n+.5)/count,t)-(n?angle((n-.5)/count,t):0))+'deg)'})))
+  }
+  // A single picture has no facing page to land on.
+  if(!two&&comic)play(root,times.map(t=>({opacity:1-smooth((t-.72)/.28)})))
+  // The scene is taller than the window so the raised paper keeps its whole edge.
+  const scene=document.createElement('div'),extra=Math.round(h*.4)
+  scene.className='scene58';scene.style.cssText='inset:-'+extra+'px 0;perspective:'+Math.round(Math.max(w,h)*(two?2.4:3.6))+'px'
+  root.style.top=top+extra+'px';scene.append(root)
+  layer.replaceChildren(...base,scene)
+  return last
+ }
+ async function step(direction){
+  const kind=prefs.turn,now=performance.now(),quick=now-turnAt58<240
+  turnAt58=now
+  const can=!continuous()&&(comic||paged())&&kind!=='none'&&!quick&&!matchMedia('(prefers-reduced-motion:reduce)').matches
+  stop58()
+  if(!can){move58(direction);return}
+  const place=()=>comic?current:at58,from=place(),old=copy58()
+  const layer=document.createElement('div')
+  const b=stage.getBoundingClientRect(),o=box.getBoundingClientRect(),w=stage.clientWidth,h=stage.clientHeight
+  layer.className='turn58';layer.setAttribute('aria-hidden','true')
+  layer.style.cssText='left:'+(b.left-o.left)+'px;top:'+(b.top-o.top)+'px;width:'+w+'px;height:'+h+'px;filter:'+stage.style.filter
+  // Keep the old page in sight until the next picture is ready.
+  layer.append(face58(old,'all',w,h,'full58'))
+  move58(direction)
+  if(place()===from)return
+  turning58=layer;box.append(layer)
+  if(comic)await Promise.race([shown58,new Promise(ok=>setTimeout(ok,700))])
+  if(turning58!==layer||!box.open)return
+  const sign=direction*(rtl()?-1:1),next=copy58(),two=view58()==='two'
+  const run=(el,frames,time,easing='cubic-bezier(.45,.05,.3,1)')=>el.animate(frames,{duration:time,easing,fill:'both'})
+  const flat=layer.firstChild
+  let last
+  if(kind==='fade')last=run(flat,[{opacity:1},{opacity:0}],240)
+  else if(kind==='slide'){
+   const come=face58(next,'all',w,h,'full58');layer.append(come)
+   run(flat,[{transform:'none'},{transform:'translateX('+-sign*100+'%)'}],300)
+   last=run(come,[{transform:'translateX('+sign*100+'%)'},{transform:'none'}],300)
+  }else last=curl58(layer,old,next,sign,two,direction>0,w,h)
+  // Fewer strips from the next page on when this device cannot keep up.
+  let frames=0
+  const began=performance.now(),tick=()=>{if(turning58===layer){frames++;requestAnimationFrame(tick)}}
+  requestAnimationFrame(tick)
+  await last.finished.catch(()=>{})
+  if(turning58===layer&&kind==='page'&&!document.hidden&&frames<(performance.now()-began)/34)slow58=true
+  if(turning58===layer)stop58()
  }
  $('#prev40').onclick=()=>step(-1)
  $('#next40').onclick=()=>step(1)
+ $('#edgeL58').onclick=()=>{step(rtl()?1:-1);stage.focus({preventScroll:true})}
+ $('#edgeR58').onclick=()=>{step(rtl()?-1:1);stage.focus({preventScroll:true})}
+ box.querySelectorAll('[data-view58]').forEach(el=>el.onclick=()=>{
+  const to=el.dataset.view58
+  if(comic)change44('mode',to==='scroll'?'scroll':to==='two'?(rtl()?'tworev':'two'):(rtl()?'reverse':'page'))
+  else change44('view',to)
+  stage.focus({preventScroll:true})
+ })
+ box.querySelectorAll('[data-size58]').forEach(el=>el.onclick=()=>size58(+el.dataset.size58))
+ function size58(d){change44('size',Math.max(14,Math.min(44,prefs.size+d*2)))}
+ // The wheel turns one page at a time when pages are shown.
+ let wheel58=0,wheelAt58=0
+ stage.addEventListener('wheel',e=>{
+  if(e.ctrlKey){e.preventDefault();if(!comic&&Math.abs(e.deltaY)>1&&e.timeStamp-wheelAt58>90){wheelAt58=e.timeStamp;size58(e.deltaY<0?1:-1)};return}
+  if(!paged()&&(!comic||continuous()||stage.scrollHeight>stage.clientHeight+2))return
+  e.preventDefault()
+  if(e.timeStamp-wheelAt58>260)wheel58=0
+  else if(wheel58<0){wheelAt58=Math.max(wheelAt58,e.timeStamp-200);return}
+  wheel58+=Math.abs(e.deltaY)
+  if(wheel58>=30){step(Math.sign(e.deltaY));wheel58=-1}
+  wheelAt58=e.timeStamp
+ },{passive:false})
+ let size0=''
+ const resize58=new ResizeObserver(()=>{
+  const now=stage.clientWidth+'x'+stage.clientHeight
+  if(!box.open||now===size0)return
+  const first=!size0,width=now.split('x')[0]!==size0.split('x')[0];size0=now
+  if(!first)stop58()
+  if(first||comic)return
+  if(!paged()&&box.dataset.view==='scroll'&&!width)return
+  const a=paged()||box.dataset.view!=='scroll'?{offset:at58,dy:12}:seen58
+  layout(a);if(!windowed&&!paged())restoreAnchor(a)
+ })
  let startTouch=null,swiped=false
  stage.ontouchstart=e=>{
   swiped=false
   startTouch=e.touches.length===1?e.touches[0]:null
  }
  stage.ontouchend=e=>{
-  if(!startTouch||!comic||continuous()||stage.scrollWidth>stage.clientWidth)return
+  if(!startTouch||!(comic?!continuous():paged())||stage.scrollWidth>stage.clientWidth)return
   const dx=e.changedTouches[0].clientX-startTouch.clientX
   const dy=e.changedTouches[0].clientY-startTouch.clientY
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*2){
    swiped=true
-   step(Math.sign(dx)*(prefs.mode==='reverse'?1:-1))
+   step(Math.sign(dx)*(rtl()?1:-1))
   }
   startTouch=null
  }
@@ -956,14 +1319,14 @@ export async function reader(file,remember,onExit48,resumeKey51){
   if(!getSelection().isCollapsed)return
   const x=e.clientX/innerWidth
   if(!prefs.taps||(x>=.25&&x<=.75))quiet44()
-  else step((x<.5?-1:1)*(comic&&prefs.mode==='reverse'?-1:1))
+  else step((x<.5?-1:1)*(rtl()?-1:1))
  }
  function close(){
   if(!settings.hidden&&!$('#confirm44').hidden){$('#confirm44').hidden=true;return}
   if(!settings.hidden){hide44();return}
   document.removeEventListener('visibilitychange',lighting)
   if(nativeLight)AndroidSave.readingLight(0)
-  save();clearTimeout(timer);clear();box.close();box.remove()
+  stop58();resize58.disconnect();save();clearTimeout(timer);clear();box.close();box.remove()
   document.removeEventListener('visibilitychange',save);window.removeEventListener('pagehide',save)
   window.dispatchEvent(new Event('resume40'))
   onExit48?.()
@@ -973,13 +1336,17 @@ export async function reader(file,remember,onExit48,resumeKey51){
  box.onkeydown=e=>{
   if(!settings.hidden||e.target.closest('section,input'))return
   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)quiet44();return}
-  if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key)){
-   e.preventDefault();step((['ArrowLeft','PageUp'].includes(e.key)?-1:1)*(comic&&prefs.mode==='reverse'&&e.key.startsWith('Arrow')?-1:1))
+  const flat=view58()!=='scroll'
+  if((e.ctrlKey||e.metaKey)&&!comic&&['=','+','-'].includes(e.key)){e.preventDefault();size58(e.key==='-'?-1:1);return}
+  if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key)||flat&&['ArrowUp','ArrowDown'].includes(e.key)){
+   e.preventDefault();step((['ArrowLeft','PageUp','ArrowUp'].includes(e.key)?-1:1)*(rtl()&&/Left|Right/.test(e.key)?-1:1))
+  }else if(['Home','End'].includes(e.key)){
+   e.preventDefault();if(comic)jump(e.key==='Home'?0:pages.length-1);else jump(0,e.key==='Home'?0:1)
   }
  }
  stage.onscroll=()=>{scroll50();progress()}
  document.addEventListener('visibilitychange',save);window.addEventListener('pagehide',save)
- document.body.append(box);box.showModal();look44();layout(anchor);if(!windowed)restoreAnchor(anchor);stage.focus({preventScroll:true})
+ document.body.append(box);box.showModal();look44();layout(anchor);if(!windowed&&!paged())restoreAnchor(anchor);resize58.observe(stage);stage.focus({preventScroll:true})
  if(remember){
   save()
   if(resumeKey51===key)touch51(key,file.name,status())

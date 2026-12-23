@@ -59,7 +59,7 @@ var te = i("#app"),
   I = () => {
     ((document.documentElement.dataset.theme = c),
       (i("meta[name=theme-color]").content =
-        c === "dark" ? "#141827" : "#ffffff"));
+        c === "dark" ? "#101a17" : "#e9f0ed"));
   };
 I();
 var ie = (e, t = !1) =>
@@ -101,6 +101,10 @@ function $() {
             ? "\uCD5C\uADFC\uC5D0 \uC5F0 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
             : "\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4."
           : s===3||(!s&&!t)?"등록된 예제 파일이 없습니다.":"\uC990\uACA8\uCC3E\uAE30\uC5D0 \uCD94\uAC00\uD55C \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.";
+  if(!s&&(t||!j.length)){
+    e.innerHTML=t?`<div class="recent58"><h2>최근 파일</h2>${o.concat(a.slice(4,5)).map(n=>`<div class="chip58" data-key="${y(n.id)}"><button data-action="open-item" title="${y(n.name)}"><i style="background:${w[L(n.name)<0?6:L(n.name)][2]}"></i><span>${y(n.name)}</span></button></div>`).join('')}${p('go1',null,'모두 보기','quiet')}</div>`:''
+    return
+  }
   ((e.innerHTML =
     (s
       ? ""
@@ -119,25 +123,25 @@ function f() {
  <button class="brand" data-action="go0"><img src="${T("mark.svg")}" alt="">\uBAA8\uC544\uBDF0<small class="ver51">5.7</small></button>
  <nav aria-label="\uC8FC \uBA54\uB274">${["House", "Clock3", "Star"].map((e, t) => p("go" + t, e, W[t], s === t ? "here" : "")).join("")}</nav>
  <div class="util row"><button data-help26 aria-label="기능 도움말"><b>?</b><span>도움말</span></button>${d("theme", c === "dark" ? "Sun" : "Moon", c === "dark" ? "\uB77C\uC774\uD2B8 \uBAA8\uB4DC" : "\uB2E4\uD06C \uBAA8\uB4DC")}${d("settings", "Settings", "\uC124\uC815 \uBC0F \uB3C4\uC6C0\uB9D0")}</div></div></header>
- <main class="wrap home">${
+ <main class="wrap home${s?"":" home58"}">${
    s
      ? `<section class="sub"><div class="subhead"><h1>${W[s]}</h1>${p("choose", "FolderOpen", "\uD30C\uC77C \uC5F4\uAE30", "primary")}</div>
  ${s===2?'<button class="shelfLink41" data-book="shelf">나의 책장  ·  즐겨찾기</button>':""}<div class="filterbar"><label class="input-icon">${g("Search")}<input type="search" id="query" aria-label="\uD30C\uC77C \uC774\uB984 \uAC80\uC0C9" placeholder="\uD30C\uC77C \uC774\uB984 \uAC80\uC0C9"></label>
  <label class="selector"><select id="filter" aria-label="\uD30C\uC77C \uD615\uC2DD"><option value="-1">\uC804\uCCB4 \uD615\uC2DD</option>${w.map(([e], t) => '<option value="' + t + '">' + e + "</option>").join("")}</select>${g("ChevronDown", 16)}</label>
  <div class="row">${s !== 3 && ((s === 2 && l.size) || (s === 1 && r.size)) ? d("clear", "Trash2", "\uC804\uCCB4 \uC9C0\uC6B0\uAE30") : ""}<div class="seg">${d("grid", "Grid2x2", "\uCE74\uB4DC \uBCF4\uAE30")}${d("list", "List", "\uBAA9\uB85D \uBCF4\uAE30")}</div></div></div>
  ${s === 1 || s === 2 ? `<p class="muted">${s === 1 ? "\uCD5C\uADFC \uAE30\uB85D\uC740 \uC774 \uCC3D\uC744 \uB2EB\uC73C\uBA74 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4." : "\uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uBCF4\uAD00\uD55C \uD30C\uC77C \uC0AC\uBCF8\uC785\uB2C8\uB2E4."}</p>` : ""}</section>`
-     : `<section class="hero">
- <div class="copy"><h1>\uC5B4\uB5A4 \uD30C\uC77C\uC744 \uC5F4\uAE4C\uC694?</h1><p><span class="desktop">\uC5EC\uAE30\uC5D0 \uD30C\uC77C\uC744 \uB04C\uC5B4\uB2E4 \uB193\uAC70\uB098 \uC9C1\uC811 \uC120\uD0DD\uD558\uC138\uC694.</span><span class="mobile">기본 앱을 바꾸지 않고 파일을 엽니다.</span></p>
- <div class="actions">${p("choose", "FolderOpen", "한 번 열기", "primary")}${p("memo", "SquarePen", "\uC0C8 \uBA54\uBAA8", "light")}</div></div>
- <img class="folder" src="${T("folder.svg")}" alt="" draggable="false"></section>
- <div class="formats" aria-label="\uD615\uC2DD\uBCC4 \uD30C\uC77C \uC5F4\uAE30">${w.map(([e, t], a) => `<button data-action="type${a}" title="${e} \uD30C\uC77C \uC5F4\uAE30 \xB7 ${t.toUpperCase()}">${C(a)}<strong>${e}</strong></button>`).join("")}</div><div class="shelf40">
- <button data-book="comic">${g('Image',24)}<span>만화책<small>ZIP · CBZ</small></span></button>
- <button data-book="text">${g('BookOpen',24)}<span>전자책<small>TXT · EPUB</small></span></button>
- <button data-book="shelf">나의 책장</button><button data-action="go2" class="docs48">문서 즐겨찾기</button><div class="resume51" hidden></div></div>`
+     : `<h1 class="title58">무엇을 할까요?</h1><div class="panels58"><section class="docs58"><h2>문서 보기</h2><p class="desktop">파일을 여기에 끌어다 놓거나 형식을 고르세요.</p>
+ <div class="formats" aria-label="형식별 파일 열기">${w.map(([e, t], a) => `<button data-action="type${a}" title="${e} 파일 열기 · ${t.toUpperCase()}">${e}</button>`).join("")}</div>
+ <button class="studio57home" data-action="batch57">${g("Image",20)}<span>사진 일괄 편집</span><small>크기 조절 · 필터 · 워터마크</small><b>›</b></button>
+ <div class="actions">${p("choose", "FolderOpen", "파일 열기", "primary")}${p("memo", "SquarePen", "새 메모", "light")}</div></section>
+ <section class="pdf58"><h2>PDF 고치기</h2><div class="quicktools">${[['merge','Files','PDF 병합'],['split','FileDown','쪽 분리'],['delete','Trash2','쪽 삭제'],['compress','Minimize','용량 줄이기'],['photos','Image','사진 → PDF'],['images','Scan','PDF → 사진'],['word','FileText','PDF → 워드'],['organize','Grid2x2','쪽 관리']].map(([id,ic,t])=>'<button data-work="'+id+'">'+g(ic,21)+t+'</button>').join('')}</div></section>
+ <section class="books58"><h2>책 읽기</h2><div class="spines58" aria-hidden="true"><i>만화책</i><i>소설</i><i>전자책</i><i>이어 읽기</i><i></i></div><div class="shelf40">
+ <button data-book="comic"><span>만화책<small>ZIP · CBZ</small></span></button>
+ <button data-book="text"><span>전자책<small>TXT · EPUB</small></span></button>
+ <button data-book="shelf">나의 책장</button><div class="resume51" hidden></div></div></section></div>`
  }
- ${!s?'<div class="quicktools">'+[['merge','Files','PDF 병합'],['delete','Trash2','쪽 삭제'],['split','FileDown','쪽 분리'],['compress','Minimize','용량 줄이기'],['photos','Image','사진 → PDF'],['images','Scan','PDF → 사진'],['word','FileText','PDF → 워드'],['organize','Grid2x2','쪽 관리']].map(([id,ic,t])=>'<button data-work="'+id+'">'+g(ic,19)+t+'</button>').join('')+'</div><button class="studio57home" data-action="batch57"><span>사진 일괄 편집</span><small>크기 조절 · 필터 · 워터마크</small><b>›</b></button>':''}
  <section id="records"></section>
- ${!s && r.size ? `<div class="more-examples">${p("go3", "Files", "\uC608\uC81C \uD30C\uC77C \uBCF4\uAE30", "quiet")}</div>` : ""}
+ ${!s && r.size && j.length ? `<div class="more-examples">${p("go3", "Files", "\uC608\uC81C \uD30C\uC77C \uBCF4\uAE30", "quiet")}</div>` : ""}
  <footer>${g("ShieldCheck", 17)} \uD30C\uC77C\uC740 \uC678\uBD80\uB85C \uC804\uC1A1\uB418\uC9C0 \uC54A\uACE0 \uC774 \uAE30\uAE30\uC5D0\uC11C\uB9CC \uC5F4\uB9BD\uB2C8\uB2E4.</footer></main>`),
     $(),
     s &&
@@ -213,8 +217,9 @@ async function le() {
  <label class="pref"><span>한글 문서 보기</span><select name="hwp49" aria-label="한글 문서 보기"><option value="scroll">세로 연속 보기</option><option value="page" ${D('hwp49','scroll')==='page'?'selected':''}>한 쪽씩 보기</option></select></label>
  <div class="pref"><span>화면 계속 켜기</span><input name="awake" aria-label="화면 계속 켜기" type="checkbox" ${D('awake',false)?'checked':''}></div>
  <div class="pref"><span>삼성 내 파일로 형식별 열기</span><input type="checkbox" name="filter47" aria-label="삼성 내 파일로 형식별 열기" ${D('filter47',true)?'checked':''}></div>
- <p class="subtext">형식 버튼은 삼성 내 파일에서 해당 문서만 모아 봅니다. 선택 후 완료를 누르세요. 파일이 안 보이거나 한 번 눌러 열려면 홈의 ‘한 번 열기’를 이용하세요.</p>
- <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘한 번 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰 5.7’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰 5.7가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 5.7 앱 정보 열기</button></div>
+ <p class="subtext">형식 버튼은 삼성 내 파일에서 해당 문서만 모아 봅니다. 선택 후 완료를 누르세요. 파일이 안 보이거나 한 번 눌러 열려면 홈의 ‘파일 열기’를 이용하세요.</p>
+ <p class="subtext ver58">모아뷰 5.7 · 빌드 56</p>
+ <div class="once20"><b>기본 앱과 한 번 열기</b><p>홈의 ‘파일 열기’ 또는 파일 관리자의 ‘공유 → 모아뷰’를 이용하세요. 앱 선택창에서는 ‘이번만’을 누르세요.</p><p>모아뷰가 계속 열리면 아래 버튼으로 앱 정보를 열고 ‘기본으로 설정’에서 기본 설정을 삭제하세요. 기기에 따라 메뉴 이름이 다를 수 있습니다.</p><button type="button" id="appDetails20">모아뷰 앱 정보 열기</button></div>
  <div class="pref"><span>\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D</span><input name="remember" aria-label="\uCD5C\uADFC \uD30C\uC77C \uAE30\uB85D" type="checkbox" ${b ? "checked" : ""}></div>
  <p class="subtext">\uCD5C\uADFC \uD30C\uC77C\uC740 \uD604\uC7AC \uCC3D\uC5D0\uB9CC \uCD5C\uB300 20\uAC1C\uAE4C\uC9C0 \uB0A8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC744 \uB044\uBA74 \uBAA9\uB85D\uC774 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4. \uC990\uACA8\uCC3E\uAE30\uB294 \uBCC4\uB3C4\uB85C \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC0AC\uBCF8\uC744 \uBCF4\uAD00\uD569\uB2C8\uB2E4.</p>
  <details open><summary>\uD30C\uC77C\uBCC4 \uD3B8\uC9D1 \uAE30\uB2A5</summary><ul class="features">
@@ -226,7 +231,7 @@ async function le() {
     "\uC801\uC6A9",
     (t) => {
       i("#appDetails20",t).onclick=ev=>{
-       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰 5.7"
+       if(!window.AndroidSave?.appDetails?.())ev.currentTarget.textContent="휴대폰 설정 → 애플리케이션 → 모아뷰"
       }
       i("#licenses", t).onclick = async () =>
         U(
@@ -331,13 +336,13 @@ async function G(e,external=false,session=null) {
        try{
         if(e.file.size>180*1024*1024)throw {user:'180MB 이하 문서만 지원합니다.'}
         const result=await (await import('./js/lock34.js')).unlock(e.file,J)
-        if(!result){f();return}
+        if(!result){if(external)finish48();else f();return}
         if(result.file!==e.file){
          const plain=new File([result.file],result.file.name,{type:R(N(result.file.name))})
          if(L(plain.name)<0)throw {user:'지원하지 않는 문서 형식입니다.'}
          opened={...e,file:plain,name:plain.name,size:plain.size,protected34:e.file,readonly34:result.readonly}
         }
-       }catch(err){f();await q('보호 문서 열기',err.user||'암호를 확인할 수 없거나 손상된 파일입니다.');return}
+       }catch(err){f();await q('보호 문서 열기',err.user||'암호를 확인할 수 없거나 손상된 파일입니다.');if(external)finish48();return}
       }
       (e.demo &&
         !e.file &&
@@ -453,18 +458,20 @@ te.addEventListener("click", async (e) => {
 var P = 0;
 window.addEventListener("dragenter", (e) => {
   e.dataTransfer.types.includes("Files") &&
-    !i("dialog").open &&
+    !i("dialog[open]") &&
     (e.preventDefault(), P++, (i("#drop").hidden = !1));
 });
 window.addEventListener("dragleave", () => {
   ((P = Math.max(P - 1, 0)), P || (i("#drop").hidden = !0));
 });
-window.addEventListener("dragover", (e) => e.preventDefault());
+const files57=e=>!!e.dataTransfer?.types.includes("Files")
+window.addEventListener("dragover", (e) => files57(e)&&e.preventDefault());
 window.addEventListener("drop", (e) => {
+  if(!files57(e))return
   (e.preventDefault(),
     (P = 0),
     (i("#drop").hidden = !0),
-    i("dialog").open || (L(e.dataTransfer.files[0]?.name||"")===5?start52(photos52(e.dataTransfer.files)):V(e.dataTransfer.files[0])));
+    i("dialog[open]") || (L(e.dataTransfer.files[0]?.name||"")===5?start52(photos52(e.dataTransfer.files)):V(e.dataTransfer.files[0])));
 });
 window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.code==='KeyS'||e.key?.toLowerCase()==='s')&&i('#viewer')&&!i('dialog[open]')){
@@ -475,7 +482,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener("keydown" , (e) => {
   (e.ctrlKey || e.metaKey) &&
     e.key.toLowerCase() === "o" &&
-    !i("dialog").open &&
+    !i("dialog[open]") &&
     (e.preventDefault(), A());
 });
 f();
@@ -556,16 +563,43 @@ const formats = {
   "image/x-icon": "ico",
 };
 let finished;
+// Own dialogs, because #dialog may belong to the tool that is saving.
+function box57(title,text,ok,no){
+ return new Promise(done=>{
+  const d=document.createElement('dialog');d.className='save57'
+  d.innerHTML='<div class="dialog-title"><h2></h2></div><div class="dialog-content"><p style="overflow-wrap:anywhere"></p></div><div class="dialog-buttons">'+(no?'<button type="button" class="line">'+no+'</button>':'')+'<button type="button" class="primary">'+ok+'</button></div>'
+  d.querySelector('h2').textContent=title;d.querySelector('p').textContent=text
+  const end=value=>{d.close();d.remove();done(value)}
+  d.oncancel=e=>{e.preventDefault();end(false)}
+  if(no)d.querySelector('.line').onclick=()=>end(false)
+  d.querySelector('.primary').onclick=()=>end(true)
+  document.body.append(d);d.showModal();d.querySelector('.primary').focus()
+ })
+}
+const press57=name=>box57('파일이 준비되었습니다','「'+name+'」 저장 위치를 선택하세요.','저장 위치 선택','취소')
+const fail57=text=>box57('저장하지 못했습니다',text+' 편집한 내용은 그대로 유지됩니다.','확인')
 window.saveNative = async (blob, name, share=false,route=0) => {
   window.downloadOnly=false;window.savedCopyName=name
   if(!window.AndroidSave){
-   try{
-    if(window.showSaveFilePicker&&navigator.userActivation?.isActive){
-     const handle=await showSaveFilePicker({suggestedName:name})
-     const writer=await handle.createWritable()
-     await writer.write(blob);await writer.close();window.savedCopyName=handle.name;return true
+   if(window.showSaveFilePicker){
+    let handle,writer
+    try{
+     // Slow preparation can outlive the click that the picker needs.
+     if(!navigator.userActivation?.isActive&&!await press57(name))return false
+     handle=await showSaveFilePicker({suggestedName:name})
+    }catch(err){if(err.name==='AbortError')return false}
+    if(handle){
+     window.saving57=true
+     try{
+      writer=await handle.createWritable()
+      await writer.write(blob);await writer.close();window.savedCopyName=handle.name;return true
+     }catch(err){
+      console.error(err);await writer?.abort?.().catch(()=>{})
+      await fail57(err.name==='QuotaExceededError'?'디스크 여유 공간이 부족해 저장하지 못했습니다.':'선택한 위치에 저장하지 못했습니다. 다른 위치를 선택해 주세요.')
+      return false
+     }finally{window.saving57=false}
     }
-   }catch(err){if(err.name==='AbortError')return false}
+   }
    window.downloadOnly=true;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),90000);return true
   }
   if (finished) return false;
@@ -634,6 +668,15 @@ async function refreshAwake(){
 document.addEventListener('visibilitychange',refreshAwake)
 refreshAwake()
 
+// Android back button. true: handled here (closed, cancelled, or explained). false: nothing left to close.
+window.back61=()=>{
+ const d=[...document.querySelectorAll('dialog[open]')].at(-1)
+ if(d){d.dispatchEvent(new Event('cancel'));return true}
+ if(document.querySelector('#viewer')){action52('close');return true}
+ const home=document.querySelector('main.home .sub')&&document.querySelector('nav [data-action=go0]')
+ if(home){home.click();return true}
+ return false
+}
 window.offerCopy=async file=>{
  const isZip=/\.zip$/i.test(file.name)
  const title=window.downloadOnly?'다운로드 요청 완료':'사본 저장 완료'
@@ -644,9 +687,9 @@ window.offerCopy=async file=>{
 ;(()=>{
 const guide={
  '파일과 공유':{
- choose:['한 번 열기','기본 연결 앱을 바꾸지 않고 문서를 엽니다.'],memo:['새 메모','텍스트를 작성해 TXT로 저장합니다.'],go0:['홈','파일 열기와 자주 쓰는 도구로 돌아갑니다.'],go1:['최근 파일','최근에 연 문서를 찾아 다시 엽니다.'],go2:['즐겨찾기','별표로 표시한 문서를 모아 봅니다.'],starred:['별표','현재 파일을 즐겨찾기에 추가하거나 해제합니다.'],settings:['설정','PDF 넘김 방식과 화면 유지 등 사용 환경을 조정합니다.'],theme:['화면 테마','밝은 화면과 어두운 화면을 전환합니다.'],save:['사본 저장','암호 설정에서 열기 암호와 편집 암호를 따로 선택합니다. PDF는 PDF로, 다른 형식은 암호를 설정하면 모아뷰 전용 .moa로 저장됩니다.'],shareFile:['공유','Gmail에 문서를 첨부하거나 다른 앱으로 보냅니다. 수신자와 첨부를 확인하세요.'],snapshot:['캡처','테두리로 크기를 조절하고 안쪽을 끌어 옮기세요. 바깥에서 다시 그릴 수 있습니다.'],logo26:['로고 추출','현재 보던 위치에서 휠이나 두 손가락으로 확대하고 로고를 드래그하세요. 배경을 제거해 PNG로 저장합니다.'],help26:['기능 도움말','메뉴 이름이나 설명을 검색합니다. 모바일에서는 버튼을 길게 눌러도 됩니다.']},
+ choose:['파일 열기','기본 연결 앱을 바꾸지 않고 문서를 엽니다.'],memo:['새 메모','텍스트를 작성해 TXT로 저장합니다.'],go0:['홈','파일 열기와 자주 쓰는 도구로 돌아갑니다.'],go1:['최근 파일','최근에 연 문서를 찾아 다시 엽니다.'],go2:['즐겨찾기','별표로 표시한 문서를 모아 봅니다.'],starred:['별표','현재 파일을 즐겨찾기에 추가하거나 해제합니다.'],settings:['설정','PDF 넘김 방식과 화면 유지 등 사용 환경을 조정합니다.'],theme:['화면 테마','밝은 화면과 어두운 화면을 전환합니다.'],save:['사본 저장','암호 설정에서 열기 암호와 편집 암호를 따로 선택합니다. PDF는 PDF로, 다른 형식은 암호를 설정하면 모아뷰 전용 .moa로 저장됩니다.'],shareFile:['공유','Gmail에 문서를 첨부하거나 다른 앱으로 보냅니다. 수신자와 첨부를 확인하세요.'],snapshot:['캡처','테두리로 크기를 조절하고 안쪽을 끌어 옮기세요. 바깥에서 다시 그릴 수 있습니다.'],logo26:['로고 추출','현재 보던 위치에서 휠이나 두 손가락으로 확대하고 로고를 드래그하세요. 배경을 제거해 PNG로 저장합니다.'],help26:['기능 도움말','메뉴 이름이나 설명을 검색합니다. 모바일에서는 버튼을 길게 눌러도 됩니다.']},
  '문서 보기':{
- side:['쪽 목록','짧게 누르면 해당 쪽으로 이동합니다. 한 쪽을 길게 누르고 위아래로 끌면 순서가 바뀝니다. PC에서는 마우스로 끌어 놓으세요. 체크한 쪽은 아래에서 순서를 바꾸거나 회전·삭제할 수 있습니다. 체크하지 않으면 현재 쪽이 대상입니다.'],quality:['선명도','기본·선명하게·더 선명하게 순으로 변경합니다. 원본 화질은 그대로입니다.'],fitPage:['쪽 맞춤','현재 페이지 전체가 한 화면에 들어오도록 조정합니다.'],fit:['너비 맞춤','확대 배율을 초기화해 문서를 화면 폭에 맞춥니다.'],expand:['전체 도구','가려진 PDF 편집 도구를 여러 줄로 펼치거나 접습니다.'],layout24:['한글 보정','한글 문서의 글자 겹침과 위쪽 테두리를 보정해 표시합니다.'],more:['확대','문서만 확대합니다. 두 손가락이나 Ctrl과 마우스 휠도 사용할 수 있습니다.'],less:['축소','본문의 표시 배율을 낮춥니다.'],prev:['이전 쪽','바로 앞 페이지로 이동합니다.'],next:['다음 쪽','바로 뒤 페이지로 이동합니다.'],read:['읽기','문서에서 추출한 본문과 원래 화면 사이를 전환합니다.'],find:['검색','텍스트가 있는 문서에서 원하는 단어를 찾습니다.'],etc:['더 보기','파일 정보와 추가 작업을 확인합니다.'],close:['닫기','현재 화면을 닫습니다. 저장하지 않은 편집 내용을 확인하세요.']},
+ side:['쪽 목록','짧게 누르면 해당 쪽으로 이동합니다. 오른쪽 손잡이(≡)를 끌거나 한 쪽을 길게 누르고 위아래로 끌면 순서가 바뀝니다. PC에서는 마우스로 끌어 놓으세요. Delete 키를 누르면 고른 쪽을 삭제합니다. 체크한 쪽은 아래에서 순서를 바꾸거나 회전·삭제할 수 있습니다. 체크하지 않으면 현재 쪽이 대상입니다.'],quality:['선명도','기본·선명하게·더 선명하게 순으로 변경합니다. 원본 화질은 그대로입니다.'],fitPage:['쪽 맞춤','현재 페이지 전체가 한 화면에 들어오도록 조정합니다.'],fit:['너비 맞춤','확대 배율을 초기화해 문서를 화면 폭에 맞춥니다.'],expand:['전체 도구','가려진 PDF 편집 도구를 여러 줄로 펼치거나 접습니다.'],layout24:['한글 보정','한글 문서의 글자 겹침과 위쪽 테두리를 보정해 표시합니다.'],more:['확대','문서만 확대합니다. 두 손가락이나 Ctrl과 마우스 휠도 사용할 수 있습니다.'],less:['축소','본문의 표시 배율을 낮춥니다.'],prev:['이전 쪽','바로 앞 페이지로 이동합니다.'],next:['다음 쪽','바로 뒤 페이지로 이동합니다.'],read:['읽기','문서에서 추출한 본문과 원래 화면 사이를 전환합니다.'],find:['검색','텍스트가 있는 문서에서 원하는 단어를 찾습니다.'],etc:['더 보기','파일 정보와 추가 작업을 확인합니다.'],close:['닫기','현재 화면을 닫습니다. 저장하지 않은 편집 내용을 확인하세요.']},
  'PDF 편집':{
  range:['범위 선택','1, 3-5처럼 입력하거나 홀수·짝수 쪽, 선택 반전을 사용합니다.'],merge:['PDF 병합','PDF 여러 개를 합칩니다. 문서에서는 선택한 쪽 앞이나 뒤에 삽입할 수 있습니다.'],split:['쪽 분리','원하는 쪽을 한 PDF로 추출하거나 한 쪽씩 나눠 ZIP으로 저장합니다.'],del:['쪽 삭제','선택한 쪽을 삭제합니다. 선택이 없으면 현재 쪽에 적용하며 한 쪽 이상 남겨야 합니다.'],ccw:['왼쪽 회전','선택한 쪽 또는 현재 쪽을 반시계 방향으로 90도 돌립니다.'],cw:['오른쪽 회전','선택한 쪽 또는 현재 쪽을 시계 방향으로 90도 돌립니다.'],move:['쪽 이동','선택한 쪽을 원하는 번호로 옮깁니다. PC에서는 축소판을 끌어도 됩니다.'],dup:['쪽 복제','선택한 페이지의 복사본을 마지막 선택 쪽 뒤에 넣습니다.'],blank:['빈 쪽 삽입','현재 쪽 또는 마지막 선택 쪽과 같은 크기의 빈 쪽을 추가합니다.'],reverse:['역순 정렬','여러 쪽을 선택하면 그 쪽끼리 순서를 뒤집습니다. 1쪽 이하 선택 시 전체가 뒤집힙니다.'],undoPage:['편집 취소','마지막 페이지 편집을 되돌립니다. 편집 이력은 문서를 닫을 때 사라집니다.'],redo:['다시 실행','취소했던 페이지 편집을 다시 적용합니다.'],organize:['쪽 관리','축소판을 보며 순서를 바꾸고 회전하거나 제외할 쪽을 지정합니다.']},
  '변환과 편집':{
@@ -707,7 +750,7 @@ document.addEventListener('click',e=>{
  e.stopImmediatePropagation()
  const d=document.createElement('dialog');d.className='manual26'
  d.innerHTML='<div class="lh26"><strong>기능 도움말</strong><button aria-label="닫기">×</button></div><input type="search" placeholder="기능 검색 · 회전, 로고, 압축…" aria-label="도움말 검색"><p>마우스를 올리거나 휴대폰에서 버튼을 길게 눌러 설명을 확인하세요.</p><section></section>'
- document.body.append(d);d.onclose=()=>d.remove();d.querySelector('button').onclick=()=>d.close()
+ document.body.append(d);d.onclose=()=>d.remove();d.oncancel=e=>{e.preventDefault();d.close()};d.querySelector('button').onclick=()=>d.close()
  const list=d.querySelector('section'),input=d.querySelector('input')
  input.oninput=()=>{list.replaceChildren()
  const term=input.value.replace(/\s/g,'').toLowerCase()
@@ -742,7 +785,7 @@ window.reply53=(id,data)=>pending53.get(id)?.(decode53(data))
 function ask53(cmd){
  return new Promise((resolve,reject)=>{
   const id=++seq53
-  const timer=setTimeout(()=>{pending53.delete(id);reject(Error('timeout'))},/^(thumb|data)/.test(cmd)?25000:240000)
+  const timer=setTimeout(()=>{pending53.delete(id);reject(Error('timeout'))},cmd.startsWith("thumb")?25000:cmd.startsWith("data")?120000:240000)
   pending53.set(id,data=>{clearTimeout(timer);pending53.delete(id);data==='error'?reject(Error(cmd)):resolve(data)})
   if(window.MoaPhotos)window.MoaPhotos.ask(id,cmd)
   else window.chrome.webview.postMessage('gallery53:'+id+':'+cmd)
@@ -762,20 +805,70 @@ function thumb53(row,img){
  if(thumbs53.has(row.key53)){img.src=thumbs53.get(row.key53);return}
  ask53('thumb:'+row.key53).then(data=>{
   if(!img.isConnected)return
+  if(data==='cloud'){cloud61(row,img);return}
   img.src='data:image/jpeg;base64,'+data
   thumbs53.set(row.key53,img.src)
   if(thumbs53.size>100)thumbs53.delete(thumbs53.keys().next().value)
- }).catch(()=>{img.alt=row.name})
+ }).catch(async()=>{
+  img.alt=row.name
+  // The Windows thumbnailer cannot read these formats, but the page can.
+  if(window.MoaPhotos||row.size>20*1024*1024||!/\.(webp|avif|svg|ico)$/i.test(row.name))return
+  const copy={...row};delete copy.file
+  try{
+   await load53(copy,null)
+   if(!img.isConnected)return
+   const url=URL.createObjectURL(copy.file)
+   img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url
+  }catch{}
+ })
 }
-async function load53(row){
+// A photo that exists only in the cloud keeps its place and says so.
+function cloud61(row,img){
+ row.cloud53=true
+ const box=img.parentElement
+ if(!box)return
+ img.removeAttribute('src');img.alt=''
+ box.classList.add('cloud61');box.title=row.name+' · 클라우드에만 있는 사진 · 누르면 내려받습니다'
+ box.setAttribute('aria-label',box.title)
+}
+// Small progress bar with a cancel button, shown only when reading takes a while.
+function bar61(row,ac){
+ let el,done=0
+ const say=()=>{if(el)el.querySelector('b').textContent=(row.cloud53?'클라우드에서 사진을 받는 중…':'사진을 읽는 중…')+(done?' '+Math.floor(done*100)+'%':'')}
+ const timer=setTimeout(()=>{
+  el=document.createElement('div');el.className='load61';el.setAttribute('role','status')
+  el.innerHTML='<span class="spinner"></span><b></b><button type="button" class="line">취소</button>'
+  el.querySelector('button').onclick=()=>ac.abort()
+  document.body.append(el);say()
+ },700)
+ return {step(n){done=n;say()},end(){clearTimeout(timer);el?.remove()}}
+}
+const until61=(job,signal)=>new Promise((ok,no)=>{
+ const out=()=>no({cancelled:true})
+ if(signal.aborted)return out()
+ signal.addEventListener('abort',out,{once:true});job.then(ok,no)
+})
+// ac: AbortController of the caller. null reads quietly, for previews and comparisons.
+async function load53(row,ac=new AbortController(),quiet=false){
  if(row.file)return
  if(row.handle53){row.file=await row.handle53.getFile();return}
- const parts=[]
- for(let off=0;off<row.size;){
-  const bytes=Uint8Array.fromBase64(await ask53('data:'+row.key53+':'+off))
-  if(!bytes.length||off+bytes.length>row.size)throw Error()
-  parts.push(bytes);off+=bytes.length
- }
+ const parts=[],bar=ac&&!quiet?bar61(row,ac):null,signal=(ac||new AbortController()).signal
+ try{
+  for(let off=0,tries=0;off<row.size;){
+   let data
+   try{data=await until61(ask53('data:'+row.key53+':'+off),signal)}
+   catch(err){
+    if(err.cancelled)throw err
+    // The cloud provider may still be starting, so a refusal gets two more chances.
+    if(row.cloud53&&err.message!=='timeout'&&++tries<3){await until61(new Promise(r=>setTimeout(r,1500)),signal);continue}
+    throw Object.assign(err,{cloud:!!row.cloud53})
+   }
+   const bytes=Uint8Array.fromBase64(data)
+   if(!bytes.length||off+bytes.length>row.size)throw Error()
+   parts.push(bytes);off+=bytes.length;bar?.step(off/row.size)
+  }
+ }finally{bar?.end()}
+ row.cloud53=false
  row.file=new File(parts,row.name,{type:R(N(row.name)),lastModified:row.time53})
 }
 function release53(row){if(row?.key53||row?.handle53)delete row.file}
@@ -827,9 +920,9 @@ function scope54(){return window.MoaPhotos?.scope54?.()||'full'}
 function parse54(data){
  if(!data||['cancel','denied','missing','error'].includes(data))return []
  return data.trimEnd().split('\n').map(line=>{
-  const [key53,n,size,time,album,selected,folder53]=line.split('\t')
+  const [key53,n,size,time,album,selected,folder53,cloud]=line.split('\t')
   const name=decode53(n)
-  return {key53,name,size:+size,time53:+time,album53:decode53(album),folder53,selected:selected==='1',id:JSON.stringify([name,+time,+size]),unconfirmed53:key53.startsWith('tree-')}
+  return {key53,name,size:+size,time53:+time,album53:decode53(album),folder53,selected:selected==='1',cloud53:cloud==='1',id:JSON.stringify([name,+time,+size]),unconfirmed53:key53.startsWith('tree-')}
  }).filter(a=>L(a.name)===5)
 }
 function controls54(parent,refresh,folder,signal){
@@ -851,7 +944,7 @@ async function match54(rows,file){
  if(candidates.length>5)return
  for(const match of candidates){
   try{
-   await load53(match)
+   await load53(match,null)
    let equal=true
    for(let off=0;off<file.size;off+=524288){
     const [a,b]=await Promise.all([file,match.file].map(f=>f.slice(off,off+524288).arrayBuffer()))
@@ -913,6 +1006,8 @@ async function browse53(original=null,external=false,reopen=null){
   if(row.handle53)Object.assign(row,photo52(row.file))
   return G(row,external,arrange54(rows,row,recent))
  }catch(err){
+  if(err?.cancelled)return
+  if(err?.cloud)return x('클라우드에서 사진을 받지 못했습니다. 인터넷 연결과 OneDrive 실행 상태를 확인한 뒤 다시 눌러 주세요.')
   if(original){
    const item=photo52(original)
    return G(item,external,{rows:[item]})
@@ -938,39 +1033,47 @@ function mount52(session,item,external){
  const button=id=>bar.querySelector('[data-pic="'+id+'"]')
  const index=()=>rows.indexOf(item)
  const star=()=>button('star').classList.toggle('lit52',l.has(item.id))
- let urls=[],busy=false,refresh55=()=>{}
- function clean(){urls.forEach(url=>URL.revokeObjectURL(url));urls=[]}
- signal.addEventListener('abort',clean)
+ let busy=false,refresh55=()=>{}
+ const drop62=t=>{if(t.url62)URL.revokeObjectURL(t.url62);t.remove()}
+ signal.addEventListener('abort',()=>{for(const t of [...roll.children])drop62(t)})
+ // Moves the highlight and the strip. Runs when a turn starts, so both move together.
+ function mark62(row,smooth=true){
+  bar.querySelector('b').textContent=(rows.indexOf(row)+1)+' / '+rows.length
+  for(const t of roll.children){
+   t.setAttribute('aria-current',String(t.row55===row))
+   if(t.row55===row)roll.scrollTo({left:t.offsetLeft-(roll.clientWidth-t.offsetWidth)/2,behavior:smooth&&!reduced.matches?'smooth':'instant'})
+  }
+ }
  function paint(){
   refresh55()
   const reduce=root.querySelector('.reduce19')
   if(reduce)reduce.hidden=!['jpg','jpeg','png','webp'].includes(N(item.name))
-  const previous=roll.firstElementChild?.dataset.num
-  const keep=previous!=null&&+previous===Math.max(0,Math.min(index()-12,rows.length-25))&&roll.children.length===Math.min(rows.length,25)&&[...roll.children].every(t=>t.row55===rows[+t.dataset.num])
-  if(!keep){clean();roll.replaceChildren()}
-  const k=index()
-  bar.querySelector('b').textContent=(k+1)+' / '+rows.length
+  const k=index(),start=Math.max(0,Math.min(k-12,rows.length-25)),list=rows.slice(start,start+25)
   button('trash').hidden=!item.key53||item.unconfirmed53===true
   button('prev').disabled=k===0;button('next').disabled=k===rows.length-1
   star()
-  const start=Math.max(0,Math.min(k-12,rows.length-25))
-  if(keep){
-   for(const t of roll.children){
-    t.setAttribute('aria-current',String(t.row55===item))
-    if(t.row55===item)roll.scrollTo({left:t.offsetLeft-(roll.clientWidth-t.offsetWidth)/2,behavior:reduced.matches?'instant':'smooth'})
+  // Tiles still in range stay in place, so thumbnails do not reload on every step.
+  const old=new Map([...roll.children].map(t=>[t.row55,t]))
+  const anchor=list.map(row=>old.get(row)).find(Boolean),before=anchor?.offsetLeft
+  for(const [row,t] of old)if(!list.includes(row))drop62(t)
+  list.forEach((row,n)=>{
+   let tile=old.get(row)
+   if(!tile){
+    const img=new Image()
+    tile=document.createElement('button')
+    img.loading='lazy';img.alt=row.name;tile.title=row.name
+    tile.row55=row;tile.append(img);tile.url62=thumb53(row,img)
+   }else if(tile.classList.contains('cloud61')&&row.cloud53===false){
+    tile.classList.remove('cloud61');tile.title=row.name;tile.removeAttribute('aria-label')
+    tile.url62=thumb53(row,tile.querySelector('img'))
    }
-   return
-  }
-  rows.slice(start,start+25).forEach((row,n)=>{
-   const tile=document.createElement('button'),img=new Image()
-   img.loading='lazy';img.alt=row.name;tile.title=row.name
-   const url=thumb53(row,img);if(url)urls.push(url)
-   tile.row55=row;tile.dataset.num=start+n
-   tile.setAttribute('aria-current',String(item===row))
-   tile.append(img);roll.append(tile)
-   if(item===row)requestAnimationFrame(()=>{roll.scrollLeft=tile.offsetLeft-(roll.clientWidth-tile.offsetWidth)/2})
+   tile.dataset.num=start+n
+   if(roll.children[n]!==tile)roll.insertBefore(tile,roll.children[n]||null)
   })
-  requestAnimationFrame(()=>{if(!signal.aborted)resize52()})
+  if(anchor)roll.scrollLeft+=anchor.offsetLeft-before
+  mark62(item,!!anchor)
+  if(!anchor)requestAnimationFrame(()=>{if(!signal.aborted){mark62(item,false);resize52()}})
+  ahead62()
  }
  if(window.MoaPhotos){
   const panel=document.createElement('div')
@@ -996,7 +1099,7 @@ function mount52(session,item,external){
     await Y(false,true,true)
     session.switching=false
     await G(current,external,target)
-   }catch{x('사진을 읽지 못했습니다. 다른 폴더를 선택해 주세요.')}
+   }catch(err){if(!err?.cancelled)x('사진을 읽지 못했습니다. 다른 폴더를 선택해 주세요.')}
    finally{busy=false;view.wait=false;session.switching=false}
   }
   if(rows.length===1||scope54()!=='full'&&item.folder53!=='tree'){
@@ -1023,14 +1126,78 @@ function mount52(session,item,external){
   }
  }
  const blocked=()=>busy||view.wait||view.lock||signal.aborted||document.querySelector('dialog[open]')
- let slide,tapUntil=0
+ let slide,tapUntil=0,turning=false,step=0
+ const gap62=24,near62=new Map()
  // Decode once. The sliding frame and the final viewer share the same image.
- async function prepare56(row){
-  await load53(row)
+ async function prepare56(row,ac,quiet=false){
+  await load53(row,ac,quiet)
   if(row.handle53)Object.assign(row,photo52(row.file))
   if(signal.aborted)throw Error('closed')
-  return (await import('./js/visual-TDGK5VNU.js')).open(row.file,N(row.name),row)
+  const mod=await (await import('./js/visual-TDGK5VNU.js')).open(row.file,N(row.name),row)
+  await shoot62(mod,row.file)
+  return mod
  }
+ // Drawing a full-size photo takes long enough to delay the first frame of a turn,
+ // so the moving picture is a copy that already has the size of the screen.
+ async function shoot62(mod,file){
+  const img=mod.photo55
+  if(!img||mod.shot62||reduced.matches)return
+  const s=Math.min(1,fitPhoto56(stage,img.naturalWidth,img.naturalHeight)*(devicePixelRatio||1))
+  const size={resizeWidth:Math.max(1,Math.round(img.naturalWidth*s)),resizeHeight:Math.max(1,Math.round(img.naturalHeight*s)),resizeQuality:'high'}
+  try{
+   const bitmap=await createImageBitmap(file,size).catch(()=>createImageBitmap(img,size)),canvas=document.createElement('canvas')
+   canvas.width=bitmap.width;canvas.height=bitmap.height
+   canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap)
+   mod.shot62=canvas
+  }catch{}
+ }
+ function sheet62(mod){
+  const img=mod.photo55,paper=document.createElement('div'),pic=mod.shot62||img
+  paper.className='paper media'
+  paper.style.width=img.naturalWidth+'px';paper.style.height=img.naturalHeight+'px'
+  paper.style.zoom=fitPhoto56(stage,img.naturalWidth,img.naturalHeight)
+  if(pic===img)img.decoding='sync'
+  else pic.style.cssText='display:block;width:100%;height:100%'
+  paper.append(pic)
+  return paper
+ }
+ // The photos on both sides are read ahead, so a turn starts at once.
+ // Cloud-only photos are never fetched ahead, and very large files are left alone to save memory.
+ const limit62=(window.MoaPhotos?16:40)*1024*1024
+ const wanted62=()=>{const k=index();return [rows[k+1],rows[k-1]].filter(r=>r&&r!==item&&!r.cloud53&&r.size<=limit62)}
+ function forget62(row,entry){
+  near62.delete(row);entry.ac.abort()
+  entry.job.then(mod=>mod.dispose(),()=>{})
+  if(row!==item&&slide?.row!==row)release53(row)
+ }
+ async function ahead62(){
+  if(signal.aborted)return
+  const want=wanted62()
+  if(rows.length>1&&item.file&&view.mod.photo55)await shoot62(view.mod,item.file)
+  for(const [row,entry] of [...near62])if(!want.includes(row))forget62(row,entry)
+  // Quick turns can leave a photo behind before it was read ahead again.
+  if(!busy)for(const row of session.all54||rows)if(row.file&&row!==item&&row!==slide?.row&&!want.includes(row))release53(row)
+  for(const row of want){
+   if(signal.aborted||busy||slide||!wanted62().includes(row))return
+   if(near62.has(row))continue
+   const ac=new AbortController(),job=prepare56(row,ac,true)
+   near62.set(row,{ac,job})
+   await job.catch(()=>{})
+  }
+ }
+ // Hands over a photo that is ready, or almost ready. Otherwise reads it now, with progress.
+ async function take62(row,ac){
+  const entry=near62.get(row)
+  if(entry){
+   near62.delete(row)
+   try{return await until61(entry.job,ac.signal)}
+   catch(err){
+    if(ac.signal.aborted){entry.ac.abort();entry.job.then(mod=>mod.dispose(),()=>{});throw err}
+   }
+  }
+  return prepare56(row,ac)
+ }
+ signal.addEventListener('abort',()=>{for(const [row,entry] of [...near62]){near62.delete(row);entry.ac.abort();entry.job.then(mod=>mod.dispose(),()=>{})}})
  function frame56(){
   const frame=document.createElement('div')
   frame.className='frame56'
@@ -1038,97 +1205,151 @@ function mount52(session,item,external){
   return frame
  }
  function place56(target,mod){
-  const img=mod.photo55,paper=document.createElement('div')
-  paper.className='paper media'
-  paper.style.width=img.naturalWidth+'px';paper.style.height=img.naturalHeight+'px'
-  paper.style.zoom=fitPhoto56(stage,img.naturalWidth,img.naturalHeight)
-  paper.append(img);target.b.append(paper)
+  const paper=sheet62(mod)
+  target.b.append(paper)
+  if(performance.now()-target.at>60)paper.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out'})
   target.mod=mod
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  function clearSlide(){
-  if(slide&&!slide.transferred){
-   slide.mod?.dispose()
-   if(slide.row!==item)release53(slide.row)
+  const old=slide
+  if(!old)return
+  slide=null
+  if(!old.transferred){
+   // Keep a photo that was only peeked at: the next swipe usually wants it again.
+   if(old.mod&&!signal.aborted&&wanted62().includes(old.row)&&!near62.has(old.row))near62.set(old.row,{ac:new AbortController(),job:Promise.resolve(old.mod)})
+   else{
+    old.mod?.dispose();old.ac.abort()
+    if(old.row!==item&&!near62.has(old.row))release53(old.row)
+   }
   }
-  slide?.box.remove();slide=null
+  old.box.remove()
  }
  signal.addEventListener('abort',clearSlide)
- function drag(row,offset){
+ function drag(row,offset,dir){
   if(reduced.matches||view.zoom||view.mod.inking||view.dirty||!stage.querySelector('#paper img'))return
-  if(!slide||slide.row!==row){
+  if(!slide||slide.row!==row||slide.dir!==dir){
    clearSlide()
    const box=document.createElement('div'),a=frame56(),b=frame56()
    const rect=stage.getBoundingClientRect(),w=rect.width
    box.className='slide55';box.setAttribute('aria-hidden','true')
    box.style.cssText='position:fixed;left:'+rect.left+'px;top:'+rect.top+'px;width:'+w+'px;height:'+rect.height+'px'
-   const old=stage.querySelector('#paper').cloneNode(true)
-   old.removeAttribute('id');a.append(old)
+   if(view.mod.shot62)a.append(sheet62(view.mod))
+   else{
+    const old=stage.querySelector('#paper').cloneNode(true)
+    old.removeAttribute('id')
+    for(const img of old.querySelectorAll('img'))img.decoding='sync'
+    a.append(old)
+   }
    box.append(a,b);root.append(box)
-   const target=slide={row,box,a,b,w,dir:Math.sign(rows.indexOf(row)-index())}
-   if(!busy&&row.size<=180*1024*1024){
-    target.ready=prepare56(row).then(mod=>{
-     if(slide!==target){mod.dispose();if(slide?.row!==row&&row!==item)release53(row);return}
+   const target=slide={row,box,a,b,w,x:0,v:0,at:performance.now(),ac:new AbortController(),dir}
+   if(row&&!busy&&row.size<=180*1024*1024){
+    target.ready=take62(row,target.ac).then(mod=>{
+     if(slide!==target){mod.dispose();if(slide?.row!==row&&row!==item&&!near62.has(row))release53(row);return}
      place56(target,mod)
     }).catch(err=>{target.error=err})
    }
   }
-  const {a,b,dir,w}=slide
-  slide.x=Math.max(-w,Math.min(w,offset))
+  const {a,b,w}=slide
+  // Past the first or last photo the picture follows only a little.
+  slide.x=row?Math.max(-w,Math.min(w,offset)):Math.sign(offset)*w*.22*(1-1/(Math.abs(offset)/w*2.2+1))
   a.style.transform='translate3d('+slide.x+'px,0,0)'
-  b.style.transform='translate3d('+(slide.x+dir*w)+'px,0,0)'
+  b.style.transform='translate3d('+(slide.x+dir*(w+gap62))+'px,0,0)'
  }
+ // A released photo keeps the speed of the finger. A button press starts and ends softly.
  async function settle(next){
   if(!slide)return
-  const {a,b,x,w,dir}=slide,end=next?-dir*w:0
-  const duration=Math.max(95,Math.min(225,225*Math.abs(end-x)/w))
-  await Promise.all([a,b].map((img,n)=>img.animate([{transform:img.style.transform},{transform:'translate3d('+(end+n*dir*w)+'px,0,0)'}],{duration,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'}).finished.catch(()=>{})))
+  const {a,b,x,w,dir,v}=slide,span=w+gap62,end=next?-dir*span:0,dist=Math.abs(end-x)
+  if(dist<1)return
+  let duration=Math.max(280,Math.min(360,250+w/12)),easing='cubic-bezier(.3,.1,.15,1)'
+  if(x){
+   const speed=Math.max(0,v*Math.sign(end-x))
+   duration=Math.max(150,Math.min(300,speed>.2?2.4*dist/speed:300*Math.sqrt(dist/span)+60))
+   easing='cubic-bezier(.22,'+Math.max(.12,Math.min(1,.22*speed*duration/dist)).toFixed(3)+',.2,1)'
+  }
+  slide.anims=[a,b].map((el,n)=>el.animate([{transform:el.style.transform},{transform:'translate3d('+(end+n*dir*span)+'px,0,0)'}],{duration,easing,fill:'forwards'}))
+  if(step)for(const m of slide.anims)m.playbackRate=2.2
+  await Promise.all(slide.anims.map(m=>m.finished.catch(()=>{})))
  }
  async function revert(){
   if(!slide||busy)return
   busy=true
-  try{await settle(false)}finally{clearSlide();busy=false}
+  try{await settle(false)}finally{clearSlide();busy=false;ahead62()}
+ }
+ // Presses made during a turn are not lost: the turn speeds up and goes on to the right photo.
+ function turn62(d,repeat=false){
+  if(!turning)return go(rows[index()+d])
+  step=repeat?d:step+d
+  for(const m of slide?.anims||[])m.playbackRate=2.2
  }
  async function go(row){
   if(blocked()||!row||row===item)return revert()
   if(row.size>180*1024*1024){revert();return x('180MB 이하 사진만 열 수 있습니다.')}
-  busy=true
-  let mod
+  busy=true;step=0
+  let mod,done=false
   try{
    if(view.dirty&&!await M('저장하지 않고 이동할까요?','마지막 저장 후 수정한 내용이 사라집니다.','이동'))return
    if(signal.aborted)return
-   view.lock=true
+   view.lock=true;turning=!row.cloud53
+   // The picture is replaced at the end of a turn. A touch that starts meanwhile must not be lost with it.
+   stage.classList.add('turn62')
+   const dir=Math.sign(rows.indexOf(row)-index())
    if(slide&&slide.row!==row)clearSlide()
    if(slide?.ready){
     const target=slide
+    view.cancel61=()=>target.ac.abort()
     await target.ready
     if(signal.aborted||slide!==target)return
     if(target.error)throw target.error
     mod=target.mod
    }else{
-    mod=await prepare56(row)
+    const ac=new AbortController()
+    view.cancel61=()=>ac.abort()
+    mod=await take62(row,ac)
     if(signal.aborted)return
-    drag(row,slide?.x||0)
+    drag(row,slide?.x||0,dir)
     if(slide)place56(slide,mod)
    }
+   // From here the turn ends by itself. Closing now waits for that moment.
+   view.cancel61=null;view.quick61=true
+   mark62(row)
+   const slid=!!slide
    if(slide){
     slide.transferred=true
     await settle(true)
    }
    if(signal.aborted)return
    await photoSwap55(view,row,mod,()=>ae(row),()=>l.has(row.id))
-   mod=null
-   release53(item);item=row
+   mod=null;done=true
+   const last=item
+   item=row
+   if(!wanted62().includes(last))release53(last)
    if(b){r.delete(row.id);r.set(row.id,{...row,when:Date.now()});if(r.size>20)r.delete(r.keys().next().value)}
-   paint()
+   if(!slid&&!reduced.matches)stage.querySelector('#paper')?.animate([{opacity:.25},{opacity:1}],{duration:170,easing:'ease-out'})
   }catch(err){
-   if(!signal.aborted){console.error(err);await settle(false);x('사진을 읽지 못했습니다. 다른 사진을 선택하세요.')}
-  }finally{mod?.dispose();clearSlide();view.lock=false;busy=false}
+   if(!signal.aborted){
+    await settle(false)
+    if(!err?.cancelled){console.error(err);x(err?.cloud?'클라우드에서 사진을 받지 못했습니다. 인터넷 연결과 OneDrive 실행 상태를 확인한 뒤 다시 눌러 주세요.':'사진을 읽지 못했습니다. 다른 사진을 선택하세요.')}
+   }
+  }finally{
+   stage.classList.remove('turn62')
+   view.cancel61=null;view.quick61=false;mod?.dispose();clearSlide();view.lock=turning=busy=false
+   const more=done?step:0
+   step=0
+   if(!signal.aborted){
+    if(view.after61){view.after61=false;action52('close')}
+    else{
+     const target=more&&rows[Math.max(0,Math.min(rows.length-1,index()+more))]
+     if(target&&target!==item){go(target);button('prev').disabled=index()===0;button('next').disabled=index()===rows.length-1}
+     else paint()
+    }
+   }
+  }
  }
  async function remove(){
   if(view.dirty)return x('편집한 사진은 사본 저장 후 삭제하세요.')
   if(!item.key53||item.unconfirmed53)return x('이 사진의 휴지통에 접근할 수 없습니다. 설치판의 이미지 메뉴에서 열어 주세요.')
-  busy=true;view.wait=true
+  busy=true;view.wait=true;clearSlide()
   let next
   try{
    const result=await ask53('trash:'+item.key53)
@@ -1151,9 +1372,9 @@ function mount52(session,item,external){
   await G(next,external,session)
  }
  bar.onclick=async ev=>{
-  if(blocked())return
   const b=ev.target.closest('button')
-  if(!b)return
+  if(turning&&['prev','next'].includes(b?.dataset.pic))return turn62(b.dataset.pic==='prev'?-1:1)
+  if(blocked()||!b)return
   if(b.dataset.num!=null)return go(rows[+b.dataset.num])
   switch(b.dataset.pic){
    case 'prev':return go(rows[index()-1])
@@ -1163,6 +1384,7 @@ function mount52(session,item,external){
    case 'edit':return action52('toggle')
    case 'batch':
     if(view.dirty)return x('먼저 편집한 사진을 사본으로 저장해 주세요.')
+    if(/\.(svg|ico)$/i.test(item.name))return x('SVG와 ICO는 일괄 편집을 지원하지 않습니다.')
     return launch57(item.file)
    case 'share':
     if(root.querySelector('[data-action=shareFile]'))return action52('shareFile')
@@ -1172,56 +1394,81 @@ function mount52(session,item,external){
   }
  }
  window.addEventListener('keydown',ev=>{
-  if(blocked()||ev.altKey||ev.metaKey||ev.ctrlKey||ev.target.closest?.('input,textarea,select,[contenteditable]'))return
-  if(!session.focus&&ev.key==='Delete'&&!ev.repeat){ev.preventDefault();return remove()}
-  if(['ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();go(rows[index()+(ev.key==='ArrowLeft'?-1:1)])}
+  if(!turning&&blocked()||ev.altKey||ev.metaKey||ev.ctrlKey||ev.target.closest?.('input,textarea,select,[contenteditable]'))return
+  if(!turning&&!session.focus&&ev.key==='Delete'&&!ev.repeat){ev.preventDefault();return remove()}
+  if(['ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();turn62(ev.key==='ArrowLeft'?-1:1,ev.repeat)}
  },{signal})
  root.classList.toggle('focus52',!!session.focus)
  stage.addEventListener('click',ev=>{
-  if(blocked()||performance.now()<tapUntil||view.mod.inking||view.reading||ev.defaultPrevented||(view.zoom&&!session.focus))return
+  if(!turning&&blocked()||performance.now()<tapUntil||view.mod.inking||view.reading||ev.defaultPrevented||(view.zoom&&!session.focus))return
   const rect=stage.getBoundingClientRect(),ratio=(ev.clientX-rect.left)/rect.width
   if(!view.zoom&&rows.length>1&&ev.detail>0){
-   if(ratio<.26)return go(rows[index()-1])
-   if(ratio>.74)return go(rows[index()+1])
+   if(ratio<.26)return turn62(-1)
+   if(ratio>.74)return turn62(1)
   }
+  if(turning)return
   session.focus=root.classList.toggle('focus52')
   resize52()
  },{signal})
+ // from: where the finger went down. base: where it was when the photo began to follow.
  let point
  stage.addEventListener('touchstart',ev=>{
-  if(busy)return
-  point=ev.touches.length===1&&!blocked()&&!view.mod.inking&&!view.zoom?ev.touches[0]:null
-  if(!point)clearSlide()
+  if(busy&&!turning)return
+  const t=ev.touches[0]
+  point=ev.touches.length===1&&(turning||!blocked())&&!view.mod.inking&&!view.zoom?{x:t.clientX,y:t.clientY,base:null,path:[[ev.timeStamp,t.clientX]]}:null
+  if(!point&&!busy)clearSlide()
  },{passive:true,signal})
  stage.addEventListener('touchmove',ev=>{
-  if(!point||busy||ev.touches.length!==1||view.zoom||view.mod.inking)return
-  const t=ev.touches[0],dx=t.clientX-point.clientX,dy=t.clientY-point.clientY
-  if(!slide&&(Math.abs(dx)<6||Math.abs(dx)<1.45*Math.abs(dy)))return
+  if(!point||ev.touches.length!==1||view.zoom||view.mod.inking)return
+  const t=ev.touches[0],dx=t.clientX-point.x,dy=t.clientY-point.y
+  point.path.push([ev.timeStamp,t.clientX])
+  while(point.path.length>2&&ev.timeStamp-point.path[0][0]>90)point.path.shift()
+  if(point.base==null){
+   if(Math.abs(dx)<6||Math.abs(dx)<1.45*Math.abs(dy))return
+   if(busy){if(ev.cancelable)ev.preventDefault();return}
+   point.base=t.clientX-Math.sign(dx)
+  }
+  if(busy)return
   if(ev.cancelable)ev.preventDefault()
-  const target=rows[index()-Math.sign(dx)]
-  if(target&&dx)drag(target,dx)
-  else clearSlide()
+  const offset=t.clientX-point.base,dir=offset?-Math.sign(offset):slide?.dir
+  if(dir)drag(rows[index()+dir],offset,dir)
  },{passive:false,signal})
  stage.addEventListener('touchcancel',()=>{point=null;revert()},{signal})
  stage.addEventListener('touchend',ev=>{
   const p=point;point=null
-  if(!p||busy||view.zoom||view.mod.inking||ev.touches.length||!ev.changedTouches.length)return revert()
-  const a=ev.changedTouches[0],dx=p.clientX-a.clientX
+  if(!p||busy&&!turning||view.zoom||view.mod.inking||ev.touches.length||!ev.changedTouches.length)return revert()
+  const a=ev.changedTouches[0],dx=p.x-a.clientX,[t0,x0]=p.path[0],[t1]=p.path.at(-1)
+  // Pixels per millisecond. A finger that rested before letting go has no speed.
+  const v=ev.timeStamp-t1>80?0:(a.clientX-x0)/Math.max(8,ev.timeStamp-t0),along=-v*Math.sign(dx)
+  if(slide)slide.v=v
   if(slide||Math.abs(dx)>12)tapUntil=performance.now()+300
-  if(Math.abs(dx)>44&&Math.abs(dx)>1.6*Math.abs(p.clientY-a.clientY)){
+  if(Math.abs(dx)>1.6*Math.abs(p.y-a.clientY)&&(Math.abs(dx)>44&&along>-.3||Math.abs(dx)>18&&along>.3)){
    if(ev.cancelable)ev.preventDefault()
-   go(rows[index()+Math.sign(dx)])
+   turn62(Math.sign(dx))
   }else revert()
  },{passive:false,signal})
  paint()
 }
 
 // Keep the read, duplicate removal and replacement in one IndexedDB transaction.
+// The same name and size can still be different files, so compare the contents as well.
+const near57=(a,b)=>a.id!==b.id&&!a.demo&&!b.demo&&a.size===b.size&&a.name.normalize('NFC')===b.name.normalize('NFC')
+const hashes57=new Map()
+async function hash57(row){
+ if(!hashes57.has(row.id)&&row.file){
+  const data=await crypto.subtle.digest('SHA-256',await row.file.arrayBuffer())
+  hashes57.set(row.id,Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join(''))
+ }
+}
 function same55(a,b){
- return a.id===b.id||(!a.demo&&!b.demo&&a.name.normalize('NFC')===b.name.normalize('NFC')&&a.size===b.size)
+ if(a.id===b.id)return true
+ const x=hashes57.get(a.id)
+ return near57(a,b)&&!!x&&x===hashes57.get(b.id)
 }
 async function favorites55(item,remove=false){
  const db=await re()
+ const known=await O('getAll'),all=item?[...known,item]:known
+ for(const row of all)if(all.some(other=>near57(row,other)))await hash57(row).catch(()=>{})
  return new Promise((ok,no)=>{
   const tx=db.transaction('files','readwrite'),store=tx.objectStore('files'),req=store.getAll()
   let list=[]

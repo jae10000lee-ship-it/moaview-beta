@@ -56,7 +56,7 @@ export function mount(v,api){
  const tool=k=>tools.querySelector('[data-pdf="'+k+'"]')
  btn('side').setAttribute('aria-controls','pdfside')
  status.setAttribute('aria-live','polite')
- let selected=new Set(),anchor=-1,items=[],observer,job=0,busy=false,active=-1,open=!drawer(),drag=null
+ let selected=new Set(),anchor=-1,items=[],observer,job=0,busy=false,active=-1,open=!drawer()
  let history=[],future=[],current=v.item.file
  function visible(){
   body.classList.toggle('drawer32',drawer());aside.hidden=!open
@@ -71,7 +71,7 @@ export function mount(v,api){
  function sync(){
   const n=v.mod.pages,count=selected.size
   aside.querySelector('.sidehead small').textContent='총 '+n+'쪽'
-  status.textContent=count?count+'개 선택 · '+(count===n?'전체 선택 해제 가능':'선택한 쪽 편집'):'현재 '+(v.page+1)+'쪽 · '+(drawer()?'길게 눌러 순서 변경':'드래그로 순서 변경')
+  status.textContent=count?count+'개 선택 · '+(count===n?'전체 선택 해제 가능':'선택한 쪽 편집'):'현재 '+(v.page+1)+'쪽 · '+(drawer()?'≡ 끌어서 순서 변경':'드래그로 순서 변경')
   if(v.item.readonly34)status.textContent='읽기 전용 · 미리보기를 눌러 이동'
   tool('undo').disabled=!history.length
   tool('del').disabled=tool('move').disabled=n<=1||count===n
@@ -91,8 +91,10 @@ export function mount(v,api){
   items.forEach((el,i)=>{el.classList.toggle('picked',selected.has(i));el.firstChild.checked=selected.has(i)})
   sync()
  }
- function rebuild(){
+ // map[new position] = old position, so moved pages keep their previews and can slide.
+ function rebuild(map,slide){
   observer?.disconnect();const ticket=++job,mod=v.mod
+  const before=items,tops=map&&before.map(el=>el.offsetTop),keep=list.scrollTop
   items=[];active=anchor=-1;selected.clear();list.replaceChildren()
   let queue=new Set(),working=false
   async function pump(){
@@ -120,16 +122,36 @@ export function mount(v,api){
   },{root:list,rootMargin:'360px 0px'})
   const fragment=document.createDocumentFragment()
   for(let i=0;i<mod.pages;i++){
-   const el=document.createElement('div');el.className='thumb25';el.dataset.n=i;el.draggable=!drawer()&&!v.item.readonly34
-   el.innerHTML='<input type="checkbox" aria-label="'+(i+1)+'쪽 선택"><button aria-label="'+(i+1)+'쪽으로 이동"></button><span>'+(i+1)+'</span>'
+   const el=document.createElement('div');el.className='thumb25';el.dataset.n=i;el.draggable=false
+   el.innerHTML='<input type="checkbox" aria-label="'+(i+1)+'쪽 선택"><button aria-label="'+(i+1)+'쪽으로 이동"></button><span>'+(i+1)+'</span><i class="grip58" title="끌어서 순서 변경" aria-hidden="true"></i>'
    items.push(el);fragment.append(el)
   }
-  list.append(fragment);items.forEach(el=>observer.observe(el));sync()
+  list.append(fragment)
+  if(map?.length===items.length){
+   items.forEach((el,i)=>{const c=before[map[i]]?.querySelector('canvas');if(c)el.querySelector('button').replaceChildren(c)})
+   list.scrollTop=keep
+  }else map=null
+  items.forEach(el=>observer.observe(el));sync()
+  if(map&&slide&&!still58()){
+   const limit=list.clientHeight+160,shift=list.scrollTop-keep
+   items.map((el,i)=>[el,tops[map[i]]-el.offsetTop+shift]).forEach(([el,dy])=>{
+    if(dy)el.animate([{transform:'translateY('+Math.max(-limit,Math.min(limit,dy))+'px)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})
+   })
+  }
+ }
+ const still58=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+ const invert58=map=>{const back=[];map?.forEach((from,to)=>back[from]=to);return map&&back}
+ function landed58(from,count){
+  const moved=items.slice(from,from+count)
+  moved.forEach(el=>el.classList.add('landed58'))
+  const last=moved.at(-1)
+  if(last&&last.offsetTop+last.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.min(moved[0].offsetTop-12,last.offsetTop+last.offsetHeight-list.clientHeight+12)
+  setTimeout(()=>moved.forEach(el=>el.classList.remove('landed58')),1900)
  }
  const ids=()=>selected.size?[...selected].sort((a,b)=>a-b):[v.page]
  const asFile=data=>new File([data],v.item.name,{type:'application/pdf'})
  const snapshot=async()=>v.mod.hasUndo?.()?asFile(await v.mod.save()):current
- async function swap(file,page){
+ async function swap(file,page,map,slide){
   const {open}=await import('./visual-TDGK5VNU.js')
   const next=await open(file,'pdf')
   next.hint=()=> '편집한 PDF를 사본으로 저장합니다. 서명·입력 양식·책갈피가 유지되지 않을 수 있습니다.'
@@ -137,7 +159,7 @@ export function mount(v,api){
   const old=v.mod
   v.stream?.close();v.pdfTask?.cancel();v.resize?.disconnect();v.stream=null;v.mod=next
   current=file;v.page=Math.max(0,Math.min(page,next.pages-1));v.reading=false
-  api.redraw();rebuild();await api.show(v.page,true);old.dispose();api.dirty(file!==v.item.file)
+  api.redraw();rebuild(map,slide);await api.show(v.page,true);old.dispose();api.dirty(file!==v.item.file)
  }
  function remember(stack,entry){
   stack.push(entry)
@@ -167,6 +189,7 @@ export function mount(v,api){
    return
   }
   if(v.mod.inking||v.reading){api.toast('필기 또는 읽기 모드를 먼저 종료하세요.');return}
+  const slide=dest==null
   busy=v.lock=true
   const chosen=ids(),n=v.mod.pages,first=chosen[0],last=chosen.at(-1),sel=new Set(chosen)
   try{
@@ -202,12 +225,13 @@ export function mount(v,api){
    if(k==='undo'||k==='redo'){
     const from=k==='undo'?history:future,to=k==='undo'?future:history
     if(!from.length)return
-    const target=from.at(-1);await swap(target.file,target.page);from.pop();remember(to,prev);return
+    const target=from.at(-1);prev.map=invert58(target.map)
+    await swap(target.file,target.page,target.map,true);from.pop();remember(to,prev);return
    }
    if(extra.reduce((s,f)=>s+f.size,file.size)>180*1024*1024)throw Error('파일 합계가 180MB를 넘습니다.')
    const {loadPDF}=await import('./process.js'),{degrees}=await import('./es-PQGHBJET.js')
    const doc=await loadPDF(file),pages=doc.getPages()
-   let focus=first
+   let focus=first,map=null
    if(k==='cw'||k==='ccw'){
     for(const i of chosen)pages[i].setRotation(degrees((pages[i].getRotation().angle+(k==='cw'?90:270))%360))
    }else if(k==='del'){for(const i of chosen.slice().reverse())doc.removePage(i)}
@@ -217,106 +241,220 @@ export function mount(v,api){
    }else if(k==='blank'){focus=last+1;const p=pages[last];doc.insertPage(focus,[p.getWidth(),p.getHeight()]).setRotation(p.getRotation())}
    else if(k==='dup'){focus=last+1;let at=focus;for(const p of await doc.copyPages(doc,chosen))doc.insertPage(at++,p)}
    else if(k==='move'||k==='reverse'){
-    let order=pages.filter((p,i)=>!sel.has(i))
+    const all=pages.map((_,i)=>i)
     if(k==='reverse'){
-     order=pages.slice()
-     if(selected.size>1)chosen.forEach((i,j)=>order[i]=pages[chosen[chosen.length-1-j]])
-     else order=pages.slice().reverse()
+     map=all.slice()
+     if(selected.size>1)chosen.forEach((i,j)=>map[i]=chosen[chosen.length-1-j])
+     else map.reverse()
      focus=selected.size>1?first:0
-    }else{focus=Math.min(dest,order.length);order.splice(focus,0,...chosen.map(i=>pages[i]))}
+    }else{map=all.filter(i=>!sel.has(i));focus=Math.min(dest,map.length);map.splice(focus,0,...chosen)}
     for(let i=n-1;i>=0;i--)doc.removePage(i)
-    for(const p of order)doc.addPage(p)
+    for(const i of map)doc.addPage(pages[i])
    }else return
    const out=asFile(await doc.save())
-   await swap(out,focus);remember(history,prev);future=[]
-   api.toast('편집 적용 · 사본 저장으로 보관하세요.')
+   prev.map=invert58(map)
+   await swap(out,focus,map,slide);remember(history,prev);future=[]
+   if(k==='move'){
+    landed58(focus,chosen.length)
+    api.toast((chosen.length>1?chosen.length+'개 쪽을 '+(focus+1)+'번째부터':(first+1)+'쪽을 '+(focus+1)+'번째로')+' 옮겼습니다. 사본 저장으로 보관하세요.')
+   }else api.toast('편집 적용 · 사본 저장으로 보관하세요.')
   }catch(e){console.warn(e);api.toast(/[가-힣]/.test(e.message)?e.message:'편집하지 못했습니다. 암호와 PDF 상태를 확인하세요.')}
   finally{busy=v.lock=false;api.wait('');sync()}
  }
  for(const el of [bar,aside])el.onclick=e=>{const b=e.target.closest('[data-pdf]');if(b)run(b.dataset.pdf)}
  all.onchange=()=>{selected=new Set(all.checked?items.map((_,i)=>i):[]);mark()}
- let hold=null,ring=null,raf=0,blockUntil=0
- const floating=document.createElement('div')
- floating.className='move33';floating.hidden=true;aside.append(floating)
- function end33(commit=false){
+ let hold=null,raf=0,blockUntil=0,landing=false
+ // The lifted page follows the pointer while the others make room for it.
+ const fly=document.createElement('div'),slot=document.createElement('div')
+ fly.className='fly58';fly.hidden=true;fly.innerHTML='<div class="sheet58"></div><div class="move33"></div>'
+ slot.className='slot58';slot.innerHTML='<b></b><span>여기로 이동</span>'
+ aside.append(fly)
+ const sheet=fly.firstChild,floating=fly.lastChild
+ const orderOf=h=>[...h.rest.slice(0,h.dest),...h.set,...h.rest.slice(h.dest)]
+ const same58=h=>orderOf(h).every((from,to)=>from===to)
+ function lift58(h){
+  h.set=selected.has(h.from)&&selected.size<items.length?[...selected].sort((a,b)=>a-b):[h.from]
+  const moving=new Set(h.set)
+  h.rest=items.map((_,i)=>i).filter(i=>!moving.has(i))
+  const step=i=>(items[i+1]?.offsetTop??items[i].offsetTop+items[i].offsetHeight+4)-items[i].offsetTop
+  h.base=items[0].offsetTop;h.gap=step(h.from);h.tops=[];h.old=items.map(el=>el.offsetTop)
+  let y=h.base
+  for(const i of h.rest){h.tops.push(y);y+=step(i)}
+  h.tops.push(y)
+  h.dest=h.home=h.rest.filter(i=>i<h.from).length
+  h.live=true
+  const button=h.el.querySelector('button'),r=button.getBoundingClientRect(),canvas=button.querySelector('canvas')
+  h.dx=h.x-r.left;h.dy=h.y-r.top;h.box=r
+  sheet.replaceChildren();sheet.style.width=r.width+'px';sheet.style.height=r.height+'px'
+  if(canvas){const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;c.getContext('2d').drawImage(canvas,0,0);sheet.append(c)}
+  else sheet.textContent=(h.from+1)+'쪽'
+  fly.classList.toggle('many58',h.set.length>1);fly.dataset.count=h.set.length
+  // Selected pages above the grabbed one close up, so keep the gap under the pointer.
+  const shift=h.old[h.from]-h.tops[h.dest]
+  list.append(slot);slot.style.height=(h.gap-8)+'px'
+  list.classList.add('sorting33')
+  for(const i of h.set)items[i].classList.add('carry33')
+  if(shift)list.scrollTop-=shift
+  fly.hidden=false
+  if(!still58())sheet.animate([{transform:'scale(1)'},{transform:'scale(1.06) rotate(-1.5deg)'}],{duration:160,easing:'ease-out'})
+  place33(true)
+ }
+ function clear58(){
+  list.classList.remove('sorting33');slot.remove();fly.hidden=true;fly.classList.remove('away58');fly.getAnimations().forEach(a=>a.cancel())
+  items.forEach(el=>{el.style.transform='';el.classList.remove('carry33')})
+ }
+ async function glide58(r){
+  if(still58())return
+  const x=r.left-parseFloat(fly.style.left),y=r.top-parseFloat(fly.style.top)
+  floating.textContent=''
+  await fly.animate([{transform:'none'},{transform:'translate('+x+'px,'+y+'px)'}],{duration:190,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).finished.catch(()=>{})
+ }
+ async function end33(commit=false){
   const h=hold
   if(!h)return
   hold=null;clearTimeout(h.timer);cancelAnimationFrame(raf)
   if(!h.live)return
   blockUntil=performance.now()+420
-  h.el.classList.remove('carry33');ring?.classList.remove('before33','after33');ring=null
-  floating.hidden=true;list.classList.remove('sorting33')
-  if(commit&&h.dest!==h.from&&h.ticket===job&&open){
-   selected=new Set([h.from]);mark();run('move',h.dest)
-  }else sync()
+  if(h.ticket!==job||!open||signal.aborted){clear58();return}
+  landing=true
+  try{
+   const go=commit&&!h.out&&!same58(h),box=list.getBoundingClientRect()
+   if(!go){
+    items.forEach(el=>el.style.transform='');slot.style.opacity=0
+    const back=h.el.querySelector('button').getBoundingClientRect()
+    await glide58({left:back.left,top:Math.max(box.top-150,Math.min(box.bottom,h.old[h.from]+box.top-list.scrollTop+(h.box.top-h.top0)))})
+    return
+   }
+   await glide58({left:h.box.left,top:Math.max(box.top-150,Math.min(box.bottom,h.tops[h.dest]+box.top-list.scrollTop+(h.box.top-h.top0)))})
+   if(h.ticket!==job||!open)return
+   selected=new Set(h.set);mark()
+   await run('move',h.dest)
+  }finally{landing=false;slot.style.opacity='';clear58();if(!v.controller.signal.aborted)sync()}
  }
- function place33(){
-  const h=hold,r=list.getBoundingClientRect()
+ function place33(first){
+  const h=hold
   if(!h?.live)return
-  const y=Math.min(r.bottom-2,Math.max(r.top+2,h.y))
-  const pos=y-r.top+list.scrollTop
-  let lo=0,hi=items.length-1
-  while(lo<hi){
-   const mid=(lo+hi)>>1,el=items[mid]
-   if(el.offsetTop+el.offsetHeight+2<pos)lo=mid+1;else hi=mid
+  const r=list.getBoundingClientRect(),y=Math.min(r.bottom-2,Math.max(r.top+2,h.y)),pos=y-r.top+list.scrollTop
+  let lo=0
+  if(h.moved)while(lo<h.rest.length&&pos>=(h.tops[lo]+h.tops[lo+1]+h.gap)/2)lo++
+  else lo=h.home
+  const side=aside.getBoundingClientRect(),out=!!h.mouse&&(h.x<side.left-90||h.x>side.right+90||h.y<side.top-60||h.y>side.bottom+60)
+  if(first||h.dest!==lo||h.out!==out){
+   h.dest=lo;h.out=out
+   h.rest.forEach((i,at)=>{
+    const dy=h.tops[at]+(at>=lo?h.gap:0)-h.old[i]
+    items[i].style.transform=dy?'translateY('+dy+'px)':''
+   })
+   slot.style.top=h.tops[lo]+'px';slot.firstChild.textContent=(lo+1)+'번째'
+   const stay=same58(h),what=h.set.length>1?h.set.length+'개 쪽':(h.from+1)+'쪽'
+   slot.lastChild.textContent=stay?'지금 자리':'여기로 이동'
+   fly.classList.toggle('away58',out)
+   floating.textContent=out?'놓으면 취소':what+(stay?' · 제자리':'  →  '+(lo+1)+'번째')
+   status.textContent=out?'목록 밖입니다 · 놓으면 취소':stay?'위아래로 끌어 이동하세요':(lo+1)+'번째로 이동 · 놓으면 적용'
   }
-  h.dest=h.moved?lo:h.from
-  if(ring!==items[h.dest]){
-   ring?.classList.remove('before33','after33')
-   ring=items[h.dest]
-   if(h.dest!==h.from)ring.classList.add(h.dest<h.from?'before33':'after33')
-   floating.textContent=(h.from+1)+'쪽  →  '+(h.dest+1)+'번째'
-   status.textContent=h.dest===h.from?'위아래로 끌어 이동하세요':(h.dest+1)+'번째로 이동 · 놓으면 적용'
-  }
-  floating.style.top=Math.min(r.bottom-36,Math.max(r.top+3,y-54))+'px'
-  floating.style.left=Math.max(5,Math.min(innerWidth-134,r.right-81))+'px'
+  fly.style.left=Math.max(4,Math.min(innerWidth-h.box.width-4,h.x-h.dx))+'px'
+  fly.style.top=(h.y-h.dy)+'px'
  }
  function scroll33(){
   const h=hold
   if(!h?.live)return
   if(!open||busy||job!==h.ticket||document.hidden){end33();return}
   const r=list.getBoundingClientRect(),edge=Math.min(60,r.height*.22)
-  const speed=h.y<r.top+edge?h.y-r.top-edge:h.y>r.bottom-edge?h.y-r.bottom+edge:0
+  const speed=h.out?0:h.y<r.top+edge?h.y-r.top-edge:h.y>r.bottom-edge?h.y-r.bottom+edge:0
   if(h.moved&&speed){
    list.scrollTop+=Math.sign(speed)*Math.min(17,Math.ceil(Math.abs(speed)*.24))
    place33()
   }
   raf=requestAnimationFrame(scroll33)
  }
- list.addEventListener('contextmenu',e=>{if(e.target.closest('.thumb25'))e.preventDefault()})
+ function begin58(h){
+  h.top0=h.el.getBoundingClientRect().top
+  lift58(h);scroll33()
+ }
+ // Mouse and pen: drag starts after a short move, so a click still opens the page.
+ list.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.thumb25')
+  if(e.pointerType==='touch'||e.button||!e.isPrimary||hold||landing||v.item.readonly34||!el||e.target.closest('input')||busy||v.wait||v.lock||items.length<2)return
+  hold={el,from:+el.dataset.n,id:e.pointerId,mouse:true,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ticket:job}
+ })
+ window.addEventListener('pointermove',e=>{
+  const h=hold
+  if(!h?.mouse||e.pointerId!==h.id)return
+  if(!(e.buttons&1)){end33();return}
+  if(!h.live){
+   if(Math.hypot(e.clientX-h.x0,e.clientY-h.y0)<6)return
+   if(busy||v.lock||job!==h.ticket||!open){end33();return}
+   h.moved=true;begin58(h)
+  }
+  h.x=e.clientX;h.y=e.clientY;place33()
+ },{signal})
+ window.addEventListener('pointerup',e=>{if(hold?.mouse&&e.pointerId===hold.id)end33(true)},{signal})
+ window.addEventListener('pointercancel',e=>{if(hold?.mouse&&e.pointerId===hold.id)end33()},{signal})
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&hold?.live){e.preventDefault();e.stopImmediatePropagation();end33()}},{capture:true,signal})
+ // Delete removes the ticked pages, or the page last clicked in the list.
+ window.addEventListener('keydown',async e=>{
+  if(e.key!=='Delete'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!open||hold||landing||busy||document.querySelector('dialog[open]'))return
+  const t=e.target,typing=t.isContentEditable||t.matches?.('textarea,select,input:not([type=checkbox])')
+  if(typing||!selected.size&&!list.contains(document.activeElement))return
+  e.preventDefault()
+  const one=!selected.size,row=document.activeElement?.closest?.('.thumb25')
+  if(one){if(!row)return;selected.add(+row.dataset.n);mark()}
+  const ticket=job
+  await run('del')
+  if(signal.aborted)return
+  if(ticket===job){if(one){selected.clear();mark()}}
+  // Keep the keyboard in the list so Delete can be pressed again.
+  else items[v.page]?.querySelector('button').focus({preventScroll:true})
+ },{signal})
+ // The lifted page is hidden, so a system long press lands on the list or whatever lies below it.
+ window.addEventListener('contextmenu',e=>{if(hold||list.contains(e.target))e.preventDefault()},{capture:true,signal})
+ window.addEventListener('selectstart',e=>{if(hold)e.preventDefault()},{capture:true,signal})
  list.addEventListener('touchstart',e=>{
+  // A palm or second finger must not drop the page being carried.
+  if(hold?.live&&!hold.mouse&&[...e.touches].some(t=>t.identifier===hold.id))return
   end33();blockUntil=0
   const el=e.target.closest('.thumb25')
-  if(v.item.readonly34||!el||e.target.closest('input')||e.touches.length!==1||busy||v.wait||v.lock||items.length<2)return
-  const t=e.touches[0]
-  const h=hold={el,from:+el.dataset.n,id:t.identifier,x:t.clientX,y:t.clientY,y0:t.clientY,top:list.scrollTop,ticket:job}
-  h.timer=setTimeout(()=>{
+  if(v.item.readonly34||!el||e.target.closest('input')||e.touches.length!==1||landing||busy||v.wait||v.lock||items.length<2)return
+  const t=e.touches[0],grip=!!e.target.closest('.grip58')
+  const h=hold={el,grip,from:+el.dataset.n,id:t.identifier,x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,at:e.timeStamp,top:list.scrollTop,ticket:job}
+  h.lift=()=>{
+   clearTimeout(h.timer)
    if(hold!==h||busy||v.lock||job!==h.ticket||!open||Math.abs(list.scrollTop-h.top)>4){end33();return}
-   h.live=true;el.classList.add('carry33');list.classList.add('sorting33')
-   floating.hidden=false;place33();scroll33()
-  },420)
+   begin58(h);navigator.vibrate?.(12)
+  }
+  if(grip)h.lift()
+  else h.timer=setTimeout(h.lift,340)
  },{passive:true})
  list.addEventListener('touchmove',e=>{
-  const h=hold,t=e.touches[0]
-  if(!h)return
-  if(e.touches.length!==1||t.identifier!==h.id||!e.cancelable){end33();return}
+  const h=hold
+  if(!h||h.mouse)return
+  const t=[...e.touches].find(t=>t.identifier===h.id)
+  if(!t)return
   if(!h.live){
-   if(Math.hypot(t.clientX-h.x,t.clientY-h.y0)>8)end33()
-   return
+   if(e.touches.length>1||!e.cancelable){end33();return}
+   // Off the grip, moving before the page is lifted always scrolls the list.
+   if(Math.hypot(t.clientX-h.x0,t.clientY-h.y0)<=12){if(e.timeStamp-h.at>100)e.preventDefault();return}
+   end33();return
   }
-  e.preventDefault();h.y=t.clientY
+  if(e.cancelable)e.preventDefault()
+  h.x=t.clientX;h.y=t.clientY
   if(Math.abs(h.y-h.y0)>7)h.moved=true
   place33()
  },{passive:false})
  list.addEventListener('touchend',e=>{
-  if(hold?.live&&e.cancelable)e.preventDefault()
-  end33(!e.touches.length)
+  const h=hold
+  if(!h||h.mouse||[...e.touches].some(t=>t.identifier===h.id))return
+  if(h.live&&e.cancelable)e.preventDefault()
+  const tap=h.live&&!h.moved&&!h.grip&&e.timeStamp-h.at<600
+  end33(true)
+  // An unhurried tap still opens the page.
+  if(tap){if(drawer()){open=false;visible()}api.jump(h.from);anchor=h.from}
  },{passive:false})
  list.addEventListener('touchcancel',()=>end33())
- window.addEventListener('blur',()=>end33(),{signal})
+ window.addEventListener('blur',()=>{if(hold?.mouse)end33()},{signal})
  signal.addEventListener('abort',()=>end33())
  list.onclick=e=>{
-  if(performance.now()<blockUntil){e.preventDefault();return}
+  if(performance.now()<blockUntil||e.target.closest('.grip58')){e.preventDefault();return}
   const el=e.target.closest('[data-n]');if(!el||busy)return
   const i=+el.dataset.n
   if(e.shiftKey&&anchor>=0){for(let j=Math.min(i,anchor);j<=Math.max(i,anchor);j++)selected.add(j)}
@@ -324,10 +462,7 @@ export function mount(v,api){
   else{if(drawer()){open=false;visible()}api.jump(i);anchor=i;return}
   mark()
  }
- list.ondragstart=e=>{if(hold){e.preventDefault();return}const el=e.target.closest('[data-n]');if(!el)return;drag=+el.dataset.n;e.dataTransfer.setData('text/plain',drag)}
- list.ondragover=e=>{if(drag!=null)e.preventDefault()}
- list.ondragend=()=>drag=null
- list.ondrop=e=>{e.preventDefault();const t=e.target.closest('[data-n]');if(!t||drag==null||drag===+t.dataset.n)return;selected=new Set([drag]);mark();run('move',+t.dataset.n);drag=null}
+ list.ondragstart=e=>e.preventDefault()
  v.controller.signal.addEventListener('abort',()=>{job++;observer?.disconnect();history=[];future=[]})
  v.desk={sync,run,current:()=>current,undo:()=>history.length>0}
  visible();rebuild()
